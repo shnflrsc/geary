@@ -183,7 +183,14 @@ export const CAMPUS_2_BUILDINGS: readonly CampusBuilding[] = [
       "x": 599.9,
       "y": -267.8
     },
-    "summary": "BulSU Campus 2 building (name to be confirmed).",
+    "summary": "College of Engineering building at BulSU Campus 2.",
+    "colleges": [
+      {
+        "id": "coe2-college-of-engineering",
+        "name": "College of Engineering (COE)",
+        "keywords": ["Engineering", "COE", "COE2"]
+      }
+    ],
     "locations": []
   },
   {

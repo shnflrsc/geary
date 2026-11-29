@@ -77,6 +77,7 @@
 />
 
 <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+  <h1 class="sr-only">Articles</h1>
   <div class="flex flex-col gap-3 sm:flex-row">
     <label class="relative min-w-0 flex-1">
       <span class="sr-only">Search articles</span>

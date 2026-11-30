@@ -24,4 +24,13 @@ const loversLaneBooths = [
 
 export const boothAreas = ['Lover’s Lane', 'CAL Grounds', 'Pimentel Grounds', 'Heroes Park & CBEA Grounds', 'CHTM Grounds', 'CS Grounds', 'CIT Grounds', 'CSSP Grounds', 'Natividad Hall Grounds', 'In front of the CCJE LSC Office - CSSP Grounds'] as const;
 
-export const booths = loversLaneBooths.map((booth) => ({ ...booth, area: 'Lover’s Lane' as string }));
+const discoveryCategories: Record<string, readonly string[]> = {
+  'Kreation': ['Art & Crafts', 'Fashion & Accessories'],
+  'Hale’s Shop': ['Food & Drinks', 'Flowers', 'Fashion & Accessories'],
+};
+
+export const booths = loversLaneBooths.map((booth) => ({
+  ...booth,
+  area: 'Lover’s Lane' as string,
+  discoveryCategories: discoveryCategories[booth.name] ?? [],
+}));

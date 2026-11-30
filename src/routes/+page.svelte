@@ -3,8 +3,17 @@
   import SearchBar from '#lib/components/SearchBar.svelte';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import { buildWebsiteJsonLd } from '#lib/seo';
+  import { animate } from 'motion';
+
+  function animateEvent(node: HTMLElement) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const animation = animate(node, { opacity: [0, 1], scale: [0.97, 1] }, { duration: 0.25, ease: 'easeOut' });
+    return () => animation.stop();
+  }
 
   const { data }: PageProps = $props();
+
+  const currentEvent = { title: 'ALABFest: BulSUan’s Grand Bazaar', href: '/booths' };
 
   const HERO_GEARS = [
     {
@@ -63,6 +72,11 @@
       <p class="mt-4 text-base sm:text-lg leading-relaxed text-ink-secondary">
         Student-managed information portal for BulSUans, by BulSUans.
       </p>
+
+      <a href={currentEvent.href} {@attach animateEvent} class="mt-5 inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-brand-gold/30 bg-brand-gold/10 px-4 py-2 text-sm text-brand-crimson transition-colors hover:bg-brand-gold/20 motion-safe:active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-crimson">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0 2.25 2.25 0 0 0 4.5 0M9 20v-6h6v6" /></svg>
+        <span class="font-bold">{currentEvent.title} <span aria-hidden="true">↗</span></span>
+      </a>
 
       <div class="mt-8 sm:mt-10">
         <SearchBar variant="hero" enableGlobalShortcut={true} />

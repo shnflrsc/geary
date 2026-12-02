@@ -8,6 +8,28 @@
   import { fade } from 'svelte/transition';
   const { data }: PageProps = $props();
   let query = $state('');
+  let searchInput: HTMLInputElement | undefined = $state();
+  let searchFocused = $state(false);
+  $effect(() => {
+    if (!searchFocused || !window.matchMedia('(max-width: 767px)').matches) return;
+    const viewport = window.visualViewport;
+    const reveal = (force = false) => {
+      if (!searchInput || document.activeElement !== searchInput) return;
+      const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+      if (force || searchInput.getBoundingClientRect().bottom > bottom - 24) {
+        searchInput.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'instant' : 'smooth' });
+      }
+    };
+    const frame = requestAnimationFrame(() => reveal(true));
+    const onViewportChange = () => reveal();
+    viewport?.addEventListener('resize', onViewportChange);
+    viewport?.addEventListener('scroll', onViewportChange);
+    return () => {
+      cancelAnimationFrame(frame);
+      viewport?.removeEventListener('resize', onViewportChange);
+      viewport?.removeEventListener('scroll', onViewportChange);
+    };
+  });
   $effect(() => { query = page.url.searchParams.get('q') ?? ''; });
   let category = $state('All');
   let area = $state('All');
@@ -86,7 +108,7 @@
   {/if}
   <h2 class="mt-8 font-heading text-xl font-bold text-ink-primary">Explore Booths</h2>
   <div class="mt-4 flex flex-col gap-3 sm:flex-row">
-    <label class="flex-1"><span class="sr-only">Search booths</span><input type="search" bind:value={query} placeholder="Search booths..." class="h-11 w-full rounded-lg border border-border-strong bg-surface-card px-4 text-sm text-ink-primary" /></label>
+    <label class="flex-1"><span class="sr-only">Search booths</span><input type="search" bind:this={searchInput} bind:value={query} onfocus={() => { searchFocused = true; }} onblur={() => { searchFocused = false; }} placeholder="Search booths..." class="h-11 w-full rounded-lg border border-border-strong bg-surface-card px-4 text-sm text-ink-primary" /></label>
     <label><span class="sr-only">Filter by area</span><select bind:value={area} class="h-11 w-full rounded-lg border border-border-strong bg-surface-card px-3 text-sm text-ink-primary sm:w-auto"><option value="All">All areas</option>{#each boothAreas as item}<option value={item}>{item}</option>{/each}</select></label>
   </div>
   {#if areaMapLinks[area]}

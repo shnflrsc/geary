@@ -86,9 +86,9 @@ flowchart TB
 
 Adding or editing a single `.md` file in `src/content/articles/` automatically propagates through `src/lib/server/content.ts` to six surfaces:
 
-1. **Article & Document views (`/articles/[slug]`, `/documents/[slug]`):** Validates frontmatter/JSON with Zod, compiles Markdown prose via `marked` with unique heading `id`s, builds breadcrumbs, and preserves 301 redirects from migrated `/articles/*` URLs to `/documents/*`.
-2. **Category & Document directories (`/categories/[slug]`, `/documents`):** Updates article counts, filters documents by category/aliases, and shows guides in a scannable grid.
-3. **Articles index (`/articles`):** Filters the article list by search query and category.
+1. **Student Guide Article & Document views (`/articles/[slug]`, `/documents/[slug]`) Document views (`/guides/[slug]`, `/documents/[slug]`):** Validates frontmatter/JSON with Zod, compiles Markdown prose via `marked` with unique heading `id`s, builds breadcrumbs, and preserves 301 redirects from migrated `/articles/*` URLs to `/documents/*`.
+2. **Category & Document directories (`/guides?category=<slug>`, `/documents`):** Updates article counts, filters documents by category/aliases, and shows guides in a scannable grid.
+3. **Student Guides index (`/guides`):** Filters the article list by search query and category.
 4. **Home hero (`/`):** Provides search and links to the calendar, map, and contribution page.
 5. **Search & sitemap endpoints (`/search-index.json`, `/sitemap.xml`):** Serializes the article's `slug`, `title`, body `preview`, `category`, `categoryLabel`, and `headings` array via pure `buildSearchIndex()`, and lists the canonical URL in `/sitemap.xml`.
 6. **Ask corpus (`/ask-index.json`):** Serializes article and information page passages, academic calendar events, and campus map locations as retrievable `AskIndexItem` entries with source URLs. Calendar entries include the academic year, date, category, and applicable change notice, and link to `/calendar` with month and event query parameters; map entries identify their parent building and available floor details, and link to `/map` with building and optional location query parameters.
@@ -261,7 +261,7 @@ export interface AskIndexItem {
   categoryLabel: string;
   headings: string[];
   updatedDate: string; // YYYY-MM-DD
-  url: string; // /articles/<slug>
+  url: string; // /guides/<slug>
   chunks: AskIndexChunk[];
 }
 
@@ -424,7 +424,7 @@ geary/
         ├── +page.svelte             # Home portal (hero search and quick links)
         ├── articles/
         │   ├── +page.server.ts      # 7-category counts & previews + CDN Cache-Control
-        │   ├── +page.svelte         # Articles & categories directory page (7 CategoryCards)
+        │   ├── +page.svelte         # Student Guides Articles & categories directory page categories directory page (7 CategoryCards)
         │   └── [slug]/
         │       ├── +page.server.ts  # Article resolver, compiled HTML, headings, related + Cache-Control
         │       └── +page.svelte     # Individual Markdown article page

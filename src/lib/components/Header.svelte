@@ -24,7 +24,7 @@
   const { activeCategory, activeNav, headerSearchShortcut = true, adminUser = null }: Props = $props();
 
   const EXPLORE_LINKS = [
-    { label: 'Articles', href: '/articles', key: 'articles' as const },
+    { label: 'Student Guides', href: '/guides', key: 'articles' as const },
     { label: 'Documents', href: '/documents', key: 'documents' as const },
     { label: 'Academic Calendar', href: '/calendar', key: 'calendar' as const },
     { label: 'Campus Map', href: '/map', key: 'map' as const },

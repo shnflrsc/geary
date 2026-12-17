@@ -33,10 +33,10 @@ export const GET: RequestHandler = async ({ platform }) => {
   const articles: UnifiedSearchItem[] = articleItems.map((item) => ({
     slug: item.slug,
     kind: 'article',
-    typeLabel: 'Article',
+    typeLabel: 'Student Guide',
     title: item.title,
     preview: item.preview,
-    href: `/articles/${item.slug}`,
+    href: `/guides/${item.slug}`,
     categoryLabel: item.categoryLabel,
     headings: item.headings,
   }));

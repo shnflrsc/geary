@@ -45,7 +45,7 @@ async function buildAskIndex(runtimeEnv?: DbEnv): Promise<AskIndexItem[]> {
         .filter((h) => h.depth === 2 || h.depth === 3)
         .map((h) => h.text),
       updatedDate: article.data.updatedDate.toISOString().slice(0, 10),
-      url: `/articles/${article.slug}`,
+      url: `/guides/${article.slug}`,
       chunks: buildAskChunks(article.body),
     };
   });

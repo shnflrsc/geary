@@ -18,7 +18,7 @@
   import Footer from '#lib/components/Footer.svelte';
   import AskPanel from '#lib/components/AskPanel.svelte';
   import RouteLoader from '#lib/components/RouteLoader.svelte';
-  import type { CategoryMeta, CategorySlug } from '../data/categories';
+  import type { CategorySlug } from '../data/categories';
 
   interface Props {
     children: Snippet;
@@ -32,7 +32,7 @@
   const activeNav = $derived.by<NavSection | undefined>(() => {
     if (isError) return undefined;
     if (pathname === '/') return 'home';
-    if (pathname === '/articles' || pathname.startsWith('/articles/')) return 'articles';
+    if (pathname === '/guides' || pathname.startsWith('/guides/') || pathname === '/articles' || pathname.startsWith('/articles/')) return 'articles';
     if (pathname === '/documents' || pathname.startsWith('/documents/')) return 'documents';
     if (pathname === '/calendar') return 'calendar';
     if (pathname === '/map') return 'map';
@@ -44,11 +44,6 @@
 
   const activeCategory = $derived.by<CategorySlug | undefined>(() => {
     if (isError) return undefined;
-    const match = pathname.match(/^\/categories\/([^/]+)$/);
-    const categories = (page.data as { categories?: CategoryMeta[] } | undefined)?.categories ?? [];
-    if (match && categories.some((category) => category.slug === match[1])) {
-      return match[1];
-    }
     const fromData = (page.data as { activeCategory?: CategorySlug } | undefined)?.activeCategory;
     return fromData;
   });

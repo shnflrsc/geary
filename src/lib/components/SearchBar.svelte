@@ -89,7 +89,7 @@
   const isHero = $derived(variant === 'hero');
   const trimmedQuery = $derived(query.trim());
   const sitePages = [
-    { title: 'Articles', href: '/articles', preview: 'Browse student guides and articles.', keywords: 'articles guides' },
+    { title: 'Student Guides', href: '/guides', preview: 'Browse student guides and handbooks.', keywords: 'student guides articles' },
     { title: 'Documents', href: '/documents', preview: 'Requirements, fees, and steps for university documents.', keywords: 'documents forms' },
     { title: 'Campus Map', href: '/map', preview: 'Find buildings and locations on campus.', keywords: 'campus map buildings locations' },
     { title: 'Academic Calendar', href: '/calendar', preview: 'View academic dates and events.', keywords: 'academic calendar dates events' },
@@ -227,7 +227,7 @@
       isOpen = false;
       if (trimmedQuery.toLowerCase() === 'do a barrel roll') sessionStorage.setItem('geary-barrel-roll', '1');
       else sessionStorage.removeItem('geary-barrel-roll');
-      void goto(`/articles?${new URLSearchParams({ q: trimmedQuery })}`);
+      void goto(`/guides?${new URLSearchParams({ q: trimmedQuery })}`);
     }
   }
 
@@ -383,7 +383,7 @@
             <p class="mb-2 text-xs font-medium text-ink-secondary">Browse by category instead:</p>
             <div class="flex flex-wrap gap-1.5">
               {#each dynamicCategories as category (category.slug)}
-                <a href={`/categories/${category.slug}`} class="inline-flex items-center rounded-full border border-border-subtle bg-canvas-paper px-3 py-1 text-xs font-medium text-ink-primary hover:border-brand-crimson hover:text-brand-crimson transition-colors">{category.title}</a>
+                <a href={`/guides?category=${category.slug}`} class="inline-flex items-center rounded-full border border-border-subtle bg-canvas-paper px-3 py-1 text-xs font-medium text-ink-primary hover:border-brand-crimson hover:text-brand-crimson transition-colors">{category.title}</a>
               {/each}
             </div>
           </div>

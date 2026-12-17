@@ -4,6 +4,7 @@
   import type { CampusBuilding } from '#lib/map-types';
   import {
     getCollegeShortLabel,
+    getLocationType,
     groupLocationsByFloor,
     partitionBuildingLocations,
   } from '#lib/map-search';
@@ -363,7 +364,6 @@
         <ul bind:this={locationListEl} class="space-y-2 pb-2">
           {#each filteredLocations as loc (loc.id)}
             {@const isHighlightedLoc = highlightedLocationId === loc.id}
-            {@const floorLabel = loc.floor?.trim()}
             <li
               data-search-match={isHighlightedLoc ? 'true' : undefined}
               class={`rounded-lg border p-3 transition-colors ${
@@ -373,11 +373,9 @@
               }`}
             >
               <p class="text-sm font-semibold text-ink-primary">{loc.name}</p>
-              {#if floorLabel}
-                <p class="mt-0.5 text-xs font-medium text-ink-secondary">
-                  {floorLabel}
-                </p>
-              {/if}
+              <p class="mt-0.5 text-xs font-medium text-ink-secondary">
+                {getLocationType(loc)}
+              </p>
             </li>
           {/each}
         </ul>

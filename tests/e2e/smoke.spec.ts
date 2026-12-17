@@ -14,6 +14,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     const coreRoutes = [
       '/',
       '/articles',
+      '/documents',
+      '/documents/transcript-of-records',
       '/calendar',
       '/contribute',
       '/map',
@@ -54,6 +56,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     const parsedIndex = JSON.parse(indexBody) as Array<{ kind?: string; typeLabel?: string }>;
     expect(parsedIndex.length).toBeGreaterThan(mdFiles.length);
     expect(parsedIndex.some((item) => item.kind === 'article' && item.typeLabel === 'Article')).toBe(true);
+    expect(parsedIndex.some((item) => item.kind === 'document' && item.typeLabel === 'Document')).toBe(true);
     expect(parsedIndex.some((item) => item.kind === 'event' && item.typeLabel === 'Event')).toBe(true);
     expect(parsedIndex.some((item) => item.kind === 'location')).toBe(true);
 
@@ -77,6 +80,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       if (item.url.startsWith('/articles/')) {
         expect(item.url).toBe(`/articles/${item.slug}`);
         expect(item.updatedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      } else if (item.url.startsWith('/documents/')) {
+        expect(item.updatedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       } else {
         expect(item.url.startsWith('/calendar?') || item.url.startsWith('/map?') || item.url.startsWith('/booths?') || ['/about', '/terms', '/privacy'].includes(item.url)).toBe(true);
         expect(item.updatedDate).toBe('');
@@ -93,6 +98,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     const routesToCheck = [
       '/',
       '/articles',
+      '/documents',
+      '/documents/transcript-of-records',
       '/categories/enrollment',
       '/categories/documents',
       '/categories/organizations',
@@ -438,6 +445,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     const routes = [
       '/',
       '/articles',
+      '/documents',
+      '/documents/transcript-of-records',
       '/categories/enrollment',
       '/articles/can-i-graduate-with-honors',
       '/contribute',

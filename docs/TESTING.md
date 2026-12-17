@@ -73,7 +73,7 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
 - ISO 25010 characteristic: Functional Suitability (*Completeness*) and Performance Efficiency (*Resource Utilization*)
 - Linked requirements: `REQ-CAT-01`, `REQ-SRCH-01`, `REQ-ASK-01`, `CON-TECH-01`, `CON-DATA-03`, `SRS-FUNC-RND-01` to `SRS-FUNC-RND-04`, `SRS-FUNC-SRCH-01`, `SRS-FUNC-ASK-01`, `SW-INT-07`, `SRS-NFR-PERF-01`, `SRS-NFR-PERF-03`, `SRS-NFR-PERF-05`
 - Inputs: Production SvelteKit build (`bun run build`) and preview server (`vite preview`).
-- Procedure: Verify `vite build` completes with `@sveltejs/adapter-vercel`, and confirm `/`, `/guides`, `/guides?category=<slug>`, `/guides/<slug>`, `/calendar`, `/map`, `/about`, `/contribute`, `/terms`, `/privacy`, `/search-index.json`, `/ask-index.json`, `/corpus.json`, `/sitemap.xml`, and `/robots.txt` return HTTP `200` with `Cache-Control` headers containing `s-maxage` and `stale-while-revalidate`.
+- Procedure: Verify `vite build` completes with `@sveltejs/adapter-vercel`, and confirm `/`, `/guides`, `/guides?category=<slug>`, `/guides/<slug>`, `/documents`, `/documents/<slug>`, `/directories`, `/directories/student-organizations`, `/calendar`, `/map`, `/about`, `/contribute`, `/terms`, `/privacy`, `/search-index.json`, `/ask-index.json`, `/corpus.json`, `/sitemap.xml`, and `/robots.txt` return HTTP `200` with `Cache-Control` headers containing `s-maxage` and `stale-while-revalidate`.
 - Pass criteria:
   - Build succeeds cleanly with zero errors.
   - All canonical routes and endpoints respond with HTTP `200` and CDN `Cache-Control` headers; `/search-index.json` is valid JSON and `< 100 KB`.

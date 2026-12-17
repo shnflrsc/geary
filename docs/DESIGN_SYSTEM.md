@@ -156,7 +156,7 @@ Normal text and meaningful control boundaries must maintain at least `4.5:1` con
 
 ### 5.1 Global header and Geary brand mark (`Header.svelte`)
 
-The header contains the Geary brand, Home, Explore, About Geary, Contribute, theme control, and a compact search. Student Resources groups Student Guides, Documents, Academic Calendar, and Campus Map. Mobile navigation is collapsible.
+The header contains the Geary brand, Home, Explore, About Geary, Contribute, theme control, and a compact search. Student Resources groups Student Guides, Documents, Directories, Academic Calendar, and Campus Map. Mobile navigation is collapsible.
 
 ### 5.2 Search Bar (`SearchBar.svelte`)
 

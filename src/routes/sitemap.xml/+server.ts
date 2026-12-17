@@ -3,6 +3,7 @@ import { requestOrigin } from '#lib/seo-runtime';
 import { CACHE_CONTROL_HEADER } from '#lib/server/cache';
 import { loadAllArticles } from '#lib/server/repositories/articles';
 import { loadAllDocuments } from '../../content/documents';
+import { loadAllDirectories } from '../../content/directories';
 
 function escapeXml(value: string): string {
   return value
@@ -17,7 +18,7 @@ export const GET: RequestHandler = async ({ url, platform }) => {
   const origin = requestOrigin(url);
   const articles = await loadAllArticles(platform?.env);
 
-  const staticPaths = ['/', '/guides', '/documents', '/calendar', '/map', '/about', '/contribute', '/terms', '/privacy'];
+  const staticPaths = ['/', '/guides', '/documents', '/directories', '/calendar', '/map', '/about', '/contribute', '/terms', '/privacy'];
   const entries: Array<{ loc: string; lastmod?: string }> = [];
 
   for (const path of staticPaths) {
@@ -28,6 +29,13 @@ export const GET: RequestHandler = async ({ url, platform }) => {
     entries.push({
       loc: new URL(`/documents/${doc.slug}`, origin).href,
       lastmod: new Date(doc.updatedDate).toISOString(),
+    });
+  }
+
+  for (const dir of loadAllDirectories()) {
+    entries.push({
+      loc: new URL(`/directories/${dir.slug}`, origin).href,
+      lastmod: dir.updatedDate.toISOString(),
     });
   }
 

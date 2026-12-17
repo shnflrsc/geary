@@ -16,6 +16,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       '/guides',
       '/documents',
       '/documents/transcript-of-records',
+      '/directories',
+      '/directories/student-organizations',
       '/calendar',
       '/contribute',
       '/map',
@@ -100,6 +102,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       '/guides',
       '/documents',
       '/documents/transcript-of-records',
+      '/directories',
+      '/directories/student-organizations',
       '/guides?category=enrollment',
       '/guides?category=documents',
       '/guides?category=organizations',
@@ -447,6 +451,8 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       '/guides',
       '/documents',
       '/documents/transcript-of-records',
+      '/directories',
+      '/directories/student-organizations',
       '/guides?category=enrollment',
       '/guides/can-i-graduate-with-honors',
       '/contribute',
@@ -520,7 +526,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await page.goto(route);
 
       await expect(page.locator('header')).toHaveCount(1);
-      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(7);
+      await expect(page.locator('header nav[aria-label="Primary navigation"] a')).toHaveCount(8);
       await expect(page.locator('header nav[aria-label="Primary navigation"] a[href="/booths"]')).toHaveCount(0);
       await expect(page.locator('header nav[aria-label="Primary navigation"] button').filter({ hasText: 'Student Resources' })).toHaveCount(1);
       await expect(page.locator('main')).toHaveCount(1);

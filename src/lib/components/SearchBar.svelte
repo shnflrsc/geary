@@ -91,6 +91,7 @@
   const sitePages = [
     { title: 'Student Guides', href: '/guides', preview: 'Browse student guides and handbooks.', keywords: 'student guides articles' },
     { title: 'Documents', href: '/documents', preview: 'Requirements, fees, and steps for university documents.', keywords: 'documents forms' },
+    { title: 'Directories', href: '/directories', preview: 'Find recognized student organizations and campus directories.', keywords: 'directories student organizations' },
     { title: 'Campus Map', href: '/map', preview: 'Find buildings and locations on campus.', keywords: 'campus map buildings locations' },
     { title: 'Academic Calendar', href: '/calendar', preview: 'View academic dates and events.', keywords: 'academic calendar dates events' },
     { title: 'About Geary', href: '/about', preview: 'Learn about Geary.', keywords: 'about geary transparency' },

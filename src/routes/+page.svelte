@@ -91,11 +91,6 @@
             <span>Campus Map</span>
             <span aria-hidden="true" class="text-[0.85em] opacity-70">↗</span>
           </a>
-          <a href="/contribute" class="inline-flex items-center gap-1.5 hover:text-brand-crimson-hover hover:underline underline-offset-2">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-            <span>Contribute</span>
-            <span aria-hidden="true" class="text-[0.85em] opacity-70">↗</span>
-          </a>
         </div>
       </nav>
     </div>

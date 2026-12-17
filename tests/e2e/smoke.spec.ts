@@ -429,7 +429,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
 
     // Handbook article renders Source card hyperlink
     await page.goto('/guides/understanding-the-bulsu-grading-system');
-    const sourceLinks = page.locator('aside[aria-label="Article source"] a');
+    const sourceLinks = page.locator('aside[aria-label="Student guide source"] a');
     await expect(sourceLinks.first()).toHaveAttribute(
       'href',
       'https://www.bulsu.edu.ph/assets/downloads/files/student_handbook.pdf',

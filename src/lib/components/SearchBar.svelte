@@ -349,7 +349,7 @@
       >
         {#if isLoading && items.length === 0}
           <Combobox.Item value="__loading__" disabled class="px-4 py-5 text-sm text-ink-secondary">Loading search index...</Combobox.Item>
-        {:else if fetchError && results.length === 0}
+        {:else if fetchError}
           <Combobox.Item value="__error__" disabled class="px-4 pt-4 text-sm font-medium text-ink-primary">Search index couldn't load right now.</Combobox.Item>
         {:else if results.length > 0}
           <div class="divide-y divide-border-subtle">
@@ -377,7 +377,7 @@
           <Combobox.Item value="__empty__" disabled class="px-4 py-4 text-sm text-ink-primary">No results matched <span class="font-semibold">“{trimmedQuery}”</span>.</Combobox.Item>
         {/if}
       </Combobox.ContentStatic>
-      {#if fetchError && results.length === 0 && !(isLoading && items.length === 0)}
+      {#if fetchError && !(isLoading && items.length === 0)}
         <div class="space-y-3 p-4 text-left">
           <button type="button" onclick={() => void ensureIndexLoaded(true)} class="inline-flex min-h-[36px] items-center rounded-lg border border-brand-crimson bg-brand-crimson-wash px-3 py-1.5 text-xs font-semibold text-brand-crimson hover:bg-brand-crimson-solid hover:text-white transition-colors">Retry search</button>
           <div class="border-t border-border-subtle pt-3">

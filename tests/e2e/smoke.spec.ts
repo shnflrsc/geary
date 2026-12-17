@@ -5,7 +5,7 @@ import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATEGORY_SLUGS } from '../../src/data/categories';
 
-const ARTICLES_DIR = resolve(process.cwd(), 'src/content/guides');
+const ARTICLES_DIR = resolve(process.cwd(), 'src/content/articles');
 
 test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', () => {
   test('TC-BLD-03: verifies SSR routes, CDN Cache-Control headers, and < 250 KB /search-index.json', async ({
@@ -57,8 +57,9 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     expect(Buffer.byteLength(indexBody, 'utf-8')).toBeLessThan(250 * 1024);
     const parsedIndex = JSON.parse(indexBody) as Array<{ kind?: string; typeLabel?: string }>;
     expect(parsedIndex.length).toBeGreaterThan(mdFiles.length);
-    expect(parsedIndex.some((item) => item.kind === 'article' && item.typeLabel === 'Article')).toBe(true);
+    expect(parsedIndex.some((item) => item.kind === 'article' && item.typeLabel === 'Student Guide')).toBe(true);
     expect(parsedIndex.some((item) => item.kind === 'document' && item.typeLabel === 'Document')).toBe(true);
+    expect(parsedIndex.some((item) => item.kind === 'directory' && item.typeLabel === 'Directory')).toBe(true);
     expect(parsedIndex.some((item) => item.kind === 'event' && item.typeLabel === 'Event')).toBe(true);
     expect(parsedIndex.some((item) => item.kind === 'location')).toBe(true);
 
@@ -82,7 +83,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       if (item.url.startsWith('/guides/')) {
         expect(item.url).toBe(`/guides/${item.slug}`);
         expect(item.updatedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      } else if (item.url.startsWith('/documents/')) {
+      } else if (item.url.startsWith('/documents/') || item.url.startsWith('/directories/')) {
         expect(item.updatedDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       } else {
         expect(item.url.startsWith('/calendar?') || item.url.startsWith('/map?') || item.url.startsWith('/booths?') || ['/about', '/terms', '/privacy'].includes(item.url)).toBe(true);
@@ -414,7 +415,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     // Related Guides & Verification Notice remain omitted; multi-source card renders Sources heading & links
     await expect(page.locator('section[aria-labelledby="related-guides-heading"]')).toHaveCount(0);
     await expect(page.locator('aside[aria-label="Verification notice"]')).toHaveCount(0);
-    const honorsSourceAside = page.locator('aside[aria-label="Article source"]');
+    const honorsSourceAside = page.locator('aside[aria-label="Student guide source"]');
     await expect(honorsSourceAside).toContainText('Sources');
     const honorsSourceLinks = honorsSourceAside.locator('a');
     expect(await honorsSourceLinks.count()).toBeGreaterThanOrEqual(2);
@@ -684,7 +685,7 @@ Test body.
     );
     await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
       'content',
-      /Can I Graduate With Honors\?.*Geary BulSU Student Article/,
+      /Can I Graduate With Honors\?.*Geary BulSU Student Guide/,
     );
     const articleLd = await page
       .locator('script[type="application/ld+json"]')

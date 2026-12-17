@@ -20,52 +20,52 @@
     // Lane 1 (md+): top outer
     {
       visibilityClass: 'block',
-      laneClass: 'top-[3.5%]',
+      laneClass: 'top-[2%]',
       tailClass: '-bottom-[5px] left-4 border-b border-r',
       motionStyle: '--dur: 38s; --delay: -6.8s;',
     },
     {
       visibilityClass: 'block',
-      laneClass: 'top-[3.5%]',
+      laneClass: 'top-[2%]',
       tailClass: '-bottom-[5px] left-4 border-b border-r',
       motionStyle: '--dur: 38s; --delay: -25.8s;',
     },
     // Lane 2 (md+): bottom outer
     {
       visibilityClass: 'block',
-      laneClass: 'bottom-[3.5%]',
+      laneClass: 'bottom-[2%]',
       tailClass: '-top-[5px] left-4 border-t border-l',
       motionStyle: '--dur: 42s; --delay: -13.5s;',
     },
     {
       visibilityClass: 'block',
-      laneClass: 'bottom-[3.5%]',
+      laneClass: 'bottom-[2%]',
       tailClass: '-top-[5px] left-4 border-t border-l',
       motionStyle: '--dur: 42s; --delay: -34.5s;',
     },
     // Lane 3 (lg+): top inner
     {
       visibilityClass: 'hidden lg:block',
-      laneClass: 'top-[11%]',
+      laneClass: 'top-[12%]',
       tailClass: '-bottom-[5px] left-4 border-b border-r',
       motionStyle: '--dur: 45s; --delay: -16.2s;',
     },
     {
       visibilityClass: 'hidden lg:block',
-      laneClass: 'top-[11%]',
+      laneClass: 'top-[12%]',
       tailClass: '-bottom-[5px] left-4 border-b border-r',
       motionStyle: '--dur: 45s; --delay: -38.7s;',
     },
     // Lane 4 (lg+): bottom inner
     {
       visibilityClass: 'hidden lg:block',
-      laneClass: 'bottom-[11%]',
+      laneClass: 'bottom-[12%]',
       tailClass: '-top-[5px] left-4 border-t border-l',
       motionStyle: '--dur: 35s; --delay: -5.2s;',
     },
     {
       visibilityClass: 'hidden lg:block',
-      laneClass: 'bottom-[11%]',
+      laneClass: 'bottom-[12%]',
       tailClass: '-top-[5px] left-4 border-t border-l',
       motionStyle: '--dur: 35s; --delay: -22.7s;',
     },
@@ -149,7 +149,7 @@
     <div
       data-ambient-bubble
       onanimationiteration={() => recycleSlot(index)}
-      class={`ambient-bubble absolute left-0 whitespace-nowrap rounded-2xl border px-3.5 py-2 text-xs leading-snug font-medium opacity-85 dark:opacity-90 lg:px-4 lg:py-2.5 lg:text-sm ${slot.visibilityClass} ${slot.laneClass} ${tone.bubble}`}
+      class={`ambient-bubble absolute left-0 whitespace-nowrap rounded-2xl border px-3.5 py-1.5 text-xs leading-snug font-medium opacity-85 dark:opacity-90 lg:px-4 lg:py-2 lg:text-sm ${slot.visibilityClass} ${slot.laneClass} ${tone.bubble}`}
       style={slot.motionStyle}
     >
       <span>{question.text}</span>

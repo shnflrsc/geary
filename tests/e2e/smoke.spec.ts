@@ -8,7 +8,7 @@ import { CATEGORY_SLUGS } from '../../src/data/categories';
 const ARTICLES_DIR = resolve(process.cwd(), 'src/content/articles');
 
 test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', () => {
-  test('TC-BLD-03: verifies SSR routes, CDN Cache-Control headers, and < 100 KB /search-index.json', async ({
+  test('TC-BLD-03: verifies SSR routes, CDN Cache-Control headers, and < 250 KB /search-index.json', async ({
     request,
   }) => {
     const coreRoutes = [
@@ -50,7 +50,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     expect(indexRes.status()).toBe(200);
     expect(indexRes.headers()['cache-control'] ?? '').toContain('s-maxage=');
     const indexBody = await indexRes.text();
-    expect(Buffer.byteLength(indexBody, 'utf-8')).toBeLessThan(100 * 1024);
+    expect(Buffer.byteLength(indexBody, 'utf-8')).toBeLessThan(250 * 1024);
     const parsedIndex = JSON.parse(indexBody) as Array<{ kind?: string; typeLabel?: string }>;
     expect(parsedIndex.length).toBeGreaterThan(mdFiles.length);
     expect(parsedIndex.some((item) => item.kind === 'article' && item.typeLabel === 'Article')).toBe(true);

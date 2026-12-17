@@ -80,8 +80,6 @@ export const GET: RequestHandler = async ({ platform }) => {
           headings: [
             building.name,
             building.shortLabel,
-            categoryLabel,
-            typeLabel,
             ...(location.keywords ?? []),
           ],
         };

@@ -1,10 +1,10 @@
 <script lang="ts">
   import { animate } from 'motion';
   import { fade } from 'svelte/transition';
-  import { LOCATION_CATEGORY_LABELS, type CampusBuilding, type LocationCategory } from '#lib/map-types';
+  import type { CampusBuilding } from '#lib/map-types';
   import {
     getCollegeShortLabel,
-    getLocationType,
+    groupLocationsByFloor,
     partitionBuildingLocations,
   } from '#lib/map-search';
 
@@ -31,7 +31,7 @@
     containerEl,
   }: Props = $props();
 
-  let selectedCategory = $state<LocationCategory | 'all'>('all');
+  let selectedFloor = $state<string>('all');
   let isDesktop = $state(false);
   let sheetSnap = $state<SheetSnap>('collapsed');
   let dragHeightPx = $state<number | null>(null);
@@ -60,24 +60,12 @@
       : { colleges: [], others: [] },
   );
 
-  const availableCategories = $derived.by(() => {
-    const counts = new Map<LocationCategory, number>();
-    for (const loc of partitionedLocations.others) {
-      counts.set(loc.category, (counts.get(loc.category) ?? 0) + 1);
-    }
-    return (Object.keys(LOCATION_CATEGORY_LABELS) as LocationCategory[])
-      .filter((category) => counts.has(category))
-      .map((category) => ({
-        category,
-        label: LOCATION_CATEGORY_LABELS[category],
-        count: counts.get(category) ?? 0,
-      }));
-  });
+  const groupedOthers = $derived(groupLocationsByFloor(partitionedLocations.others));
 
   const filteredLocations = $derived(
-    selectedCategory === 'all'
+    selectedFloor === 'all'
       ? partitionedLocations.others
-      : partitionedLocations.others.filter((loc) => loc.category === selectedCategory),
+      : (groupedOthers.floorGroups.find((g) => g.floor === selectedFloor)?.locations ?? []),
   );
 
   const isMobileCollapsed = $derived(!isDesktop && sheetSnap === 'collapsed' && dragHeightPx === null);
@@ -111,16 +99,16 @@
     const _buildingId = selectedBuilding?.id;
     const _highlightId = highlightedLocationId;
     void _highlightId;
-    selectedCategory = 'all';
+    selectedFloor = 'all';
     sheetSnap = _buildingId ? 'half' : 'collapsed';
     dragHeightPx = null;
   });
 
   $effect(() => {
-    const _cat = selectedCategory;
+    const _floor = selectedFloor;
     const _snap = sheetSnap;
     const _bId = selectedBuilding?.id;
-    void _cat;
+    void _floor;
     void _snap;
     void _bId;
 
@@ -337,36 +325,36 @@
       }`}
     >
       {#if partitionedLocations.others.length > 0}
-        {#if availableCategories.length > 1}
-          <div role="group" aria-label="Filter locations by category" class="mb-3 flex flex-wrap gap-1.5">
+        {#if groupedOthers.floorGroups.length > 1}
+          <div role="group" aria-label="Filter locations by floor" class="mb-3 flex flex-wrap gap-1.5">
             <button
               type="button"
               onclick={() => {
-                selectedCategory = 'all';
+                selectedFloor = 'all';
               }}
-              aria-pressed={selectedCategory === 'all'}
+              aria-pressed={selectedFloor === 'all'}
               class={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson ${
-                selectedCategory === 'all'
+                selectedFloor === 'all'
                   ? 'border-brand-crimson bg-brand-crimson text-white'
                   : 'border-border-subtle bg-canvas-paper text-ink-secondary hover:border-border-strong hover:text-ink-primary'
               }`}
             >
-              All ({partitionedLocations.others.length})
+              All
             </button>
-            {#each availableCategories as item (item.category)}
+            {#each groupedOthers.floorGroups as group (group.floor)}
               <button
                 type="button"
                 onclick={() => {
-                  selectedCategory = item.category;
+                  selectedFloor = group.floor;
                 }}
-                aria-pressed={selectedCategory === item.category}
+                aria-pressed={selectedFloor === group.floor}
                 class={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson ${
-                  selectedCategory === item.category
+                  selectedFloor === group.floor
                     ? 'border-brand-crimson bg-brand-crimson text-white'
                     : 'border-border-subtle bg-canvas-paper text-ink-secondary hover:border-border-strong hover:text-ink-primary'
                 }`}
               >
-                {item.label} ({item.count})
+                {group.floor}
               </button>
             {/each}
           </div>
@@ -385,9 +373,11 @@
               }`}
             >
               <p class="text-sm font-semibold text-ink-primary">{loc.name}</p>
-              <p class="mt-0.5 text-xs font-medium text-ink-secondary">
-                {getLocationType(loc)}{floorLabel ? ` · ${floorLabel}` : ''}
-              </p>
+              {#if floorLabel}
+                <p class="mt-0.5 text-xs font-medium text-ink-secondary">
+                  {floorLabel}
+                </p>
+              {/if}
             </li>
           {/each}
         </ul>

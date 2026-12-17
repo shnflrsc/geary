@@ -87,7 +87,7 @@
       <nav aria-label="Primary navigation" class="hidden items-center gap-1 md:flex lg:gap-2">
         <a href="/" aria-current={currentSection === 'home' ? 'page' : undefined} class={`rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'home' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>Home</a>
         <Popover.Root bind:open={exploreOpen}>
-          <Popover.Trigger class={`flex cursor-pointer items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>Explore <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Popover.Trigger>
+          <Popover.Trigger class={`flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>Student Resources <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Popover.Trigger>
           <Popover.Content align="start" sideOffset={8} class="geary-popover z-50 w-52 origin-top-left rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-lg">
             {#each EXPLORE_LINKS as item (item.key)}
               <a href={item.href} aria-current={currentSection === item.key ? 'page' : undefined} class={`block rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>{item.label}</a>
@@ -95,8 +95,9 @@
           </Popover.Content>
         </Popover.Root>
         {#if BOOTH_DIRECTORY_ENABLED}<a href="/booths" aria-current={currentSection === 'booths' ? 'page' : undefined} class={`rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'booths' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>ALABFest</a>{/if}
-        <a href="/about" aria-current={currentSection === 'about' ? 'page' : undefined} class={`rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'about' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>About Geary</a>
-        <a href="/contribute" aria-current={currentSection === 'contribute' ? 'page' : undefined} class={`rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'contribute' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>Contribute</a>
+        <a href="/about" aria-current={currentSection === 'about' ? 'page' : undefined} class={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'about' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>About Geary</a>
+        <span aria-disabled="true" title="Coming soon" class="cursor-not-allowed whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium text-ink-muted">Geary API</span>
+        <a href="/contribute" aria-current={currentSection === 'contribute' ? 'page' : undefined} class={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium ${currentSection === 'contribute' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-secondary hover:bg-surface-subtle hover:text-brand-crimson'}`}>Contribute</a>
       </nav>
     </div>
 
@@ -184,7 +185,7 @@
       <li><a href="/" aria-current={currentSection === 'home' ? 'page' : undefined} class={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${currentSection === 'home' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Home</a></li>
       <li>
         <Collapsible.Root bind:open={mobileExploreOpen} class="group">
-          <Collapsible.Trigger class={`flex w-full min-h-[44px] cursor-pointer items-center justify-between rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Explore <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Collapsible.Trigger>
+          <Collapsible.Trigger class={`flex w-full min-h-[44px] cursor-pointer items-center justify-between rounded-lg px-3 text-sm font-medium [&::-webkit-details-marker]:hidden ${currentSection === 'articles' || currentSection === 'calendar' || currentSection === 'map' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Student Resources <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg></Collapsible.Trigger>
           <Collapsible.Content class="geary-disclosure">
           <ul class="ml-3 origin-top border-l border-border-subtle pl-2">
             {#each EXPLORE_LINKS as item (item.key)}
@@ -196,6 +197,7 @@
       </li>
       {#if BOOTH_DIRECTORY_ENABLED}<li><a href="/booths" aria-current={currentSection === 'booths' ? 'page' : undefined} class={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${currentSection === 'booths' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>ALABFest</a></li>{/if}
       <li><a href="/about" aria-current={currentSection === 'about' ? 'page' : undefined} class={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${currentSection === 'about' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>About Geary</a></li>
+      <li><span aria-disabled="true" class="flex min-h-[44px] cursor-not-allowed items-center rounded-lg px-3 text-sm font-medium text-ink-muted">Geary API</span></li>
       <li><a href="/contribute" aria-current={currentSection === 'contribute' ? 'page' : undefined} class={`flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${currentSection === 'contribute' ? 'bg-brand-crimson-wash text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>Contribute</a></li>
     </ul>
   </nav>

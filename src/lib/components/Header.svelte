@@ -123,7 +123,12 @@
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" class="h-4 w-4"><path d="m4 6 4 4 4-4" /></svg>
           </button>
           <div
-            class={`geary-popover absolute left-0 top-full z-50 mt-2 w-52 origin-top-left rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-lg ${exploreOpen ? 'block' : 'hidden'}`}
+            inert={!exploreOpen}
+            class={`absolute left-0 top-full z-50 mt-2 w-52 origin-top-left rounded-xl border border-border-subtle bg-surface-card p-1.5 shadow-lg motion-safe:transition-[opacity,transform,visibility] motion-safe:duration-150 ease-out ${
+              exploreOpen
+                ? 'visible pointer-events-auto translate-y-0 scale-100 opacity-100'
+                : 'invisible pointer-events-none -translate-y-1 scale-[0.97] opacity-0'
+            }`}
           >
             {#each EXPLORE_LINKS as item (item.key)}
               <a href={item.href} aria-current={currentSection === item.key ? 'page' : undefined} class={`block rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>{item.label}</a>

@@ -358,7 +358,12 @@
 
     {#each map.gates as gate (gate.id ?? gate.name)}
       {@const isEntrance = gate.kind === 'building-entrance'}
-      <g transform={`translate(${gate.x}, ${gate.y})`} style="pointer-events: none">
+      <g
+        transform={`translate(${gate.x}, ${gate.y})`}
+        data-gate-name={gate.name}
+        data-gate-kind={gate.kind ?? 'gate'}
+        style="pointer-events: none"
+      >
         <circle
           r={isEntrance ? 4 : 6}
           fill={isEntrance ? '#2563eb' : 'var(--color-brand-crimson-solid)'}

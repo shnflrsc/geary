@@ -30,14 +30,14 @@
     {
       // Slot 3 (lg+): mid-left gutter
       visibilityClass: 'hidden lg:block',
-      positionClass: 'top-[26%] left-[2%] xl:top-[44%] xl:left-[5.5%] 2xl:left-[11%]',
+      positionClass: 'top-[26%] left-[2%] xl:top-[44%] xl:left-[4.5%] 2xl:left-[11%]',
       tailClass: 'top-1/2 -right-[5px] -translate-y-1/2 border-t border-r',
       motionStyle: '--dx: 5px; --dy: -11px; --rot: 0.9deg; --dur: 8.6s; --delay: -2.8s;',
     },
     {
       // Slot 4 (lg+): mid-right gutter
       visibilityClass: 'hidden lg:block',
-      positionClass: 'bottom-[26%] right-[2%] xl:top-[42%] xl:bottom-auto xl:right-[5.5%] 2xl:right-[11%]',
+      positionClass: 'bottom-[26%] right-[2%] xl:top-[42%] xl:bottom-auto xl:right-[4.5%] 2xl:right-[11%]',
       tailClass: 'top-1/2 -left-[5px] -translate-y-1/2 border-b border-l',
       motionStyle: '--dx: -4px; --dy: 10px; --rot: -0.9deg; --dur: 11.2s; --delay: -5.6s;',
     },

@@ -365,20 +365,7 @@
           stroke="var(--color-surface-card)"
           stroke-width="2"
         />
-        {#if isEntrance}
-          <text
-            x="8"
-            y="0"
-            dominant-baseline="central"
-            font-size="8"
-            font-weight="500"
-            fill="var(--color-ink-secondary)"
-            opacity="0.88"
-            style="paint-order: stroke; stroke: var(--color-canvas-paper); stroke-width: 2.5px; stroke-linejoin: round;"
-          >
-            {gate.name}
-          </text>
-        {:else}
+        {#if !isEntrance}
           <rect
             x="10"
             y="-10"

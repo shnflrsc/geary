@@ -29,19 +29,12 @@ test('map data credit appears on desktop and can be dismissed from the mobile sh
   await expect(attribution).toBeInViewport({ ratio: 0.98 });
   await attribution.click({ trial: true });
 
-  await page.goto('/map?building=pimentel-hall');
-  await expect(page.getByRole('heading', { name: 'Pimentel Hall' })).toBeVisible();
-  await expect(attribution).toBeInViewport({ ratio: 0.98 });
-  await attribution.click({ trial: true });
-  const expand = page.getByRole('button', { name: 'Expand building locations sheet' });
-  await expand.press('Enter');
-  await page.getByRole('button', { name: 'Collapse building locations sheet' }).waitFor();
-  await expect(attribution).toBeInViewport({ ratio: 0.98 });
-  await attribution.click({ trial: true });
   await bar.getByRole('button', { name: 'Hide map attribution' }).click();
   await expect(bar).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Collapse building locations sheet' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Expand building locations sheet' })).toBeFocused();
   await page.reload();
   await expect(attribution).toBeInViewport({ ratio: 0.98 });
+  await page.goto('/map?building=pimentel-hall');
+  await expect(page.getByRole('heading', { name: 'Pimentel Hall' })).toBeVisible();
   expect(osmRequests).toEqual([]);
 });

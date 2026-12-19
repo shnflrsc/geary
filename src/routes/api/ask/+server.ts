@@ -4,6 +4,7 @@ import {
   buildAskMessages,
   type AskSource,
 } from '#lib/ask';
+import { ASK_GEARY_ENABLED } from '#lib/event-config';
 import { DEFAULT_CHAT_MODEL, extractAiText, resolveAiBinding } from '#lib/server/ask/ai';
 import { retrieveHybridSources } from '#lib/server/ask/retriever';
 import { routeAskQuery, type AskIntent, type ChatTurn } from '#lib/server/ask/router';
@@ -79,6 +80,9 @@ function formatSseEvent(event: string, data: unknown): string {
 }
 
 export const POST: RequestHandler = async ({ request, platform, getClientAddress }) => {
+  if (!ASK_GEARY_ENABLED) {
+    return jsonResponse({ error: 'Ask Geary is temporarily disabled' }, 503);
+  }
   const clientIp = resolveClientIp(request, getClientAddress);
   const rateLimit = checkRateLimit(`ask:${clientIp}`, 20, 60_000);
   if (!rateLimit.allowed) {

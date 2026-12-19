@@ -190,7 +190,7 @@
                   <span>{item.label}</span>
                 </span>
               {:else}
-                <a href={item.href} target={item.key === 'gwa-calculator' ? '_blank' : undefined} rel={item.key === 'gwa-calculator' ? 'noopener noreferrer' : undefined} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>
+                <a href={item.href} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm ${currentSection === item.key ? 'bg-brand-crimson-wash font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-surface-subtle'}`}>
                   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-ink-muted"><path d={item.icon} /></svg>
                   <span>{item.label}</span>
                 </a>
@@ -317,7 +317,7 @@
                       <span>{item.label}</span>
                     </span>
                   {:else}
-                    <a href={item.href} target={item.key === 'gwa-calculator' ? '_blank' : undefined} rel={item.key === 'gwa-calculator' ? 'noopener noreferrer' : undefined} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 text-sm ${currentSection === item.key ? 'font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>
+                    <a href={item.href} aria-current={currentSection === item.key ? 'page' : undefined} class={`flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 text-sm ${currentSection === item.key ? 'font-semibold text-brand-crimson' : 'text-ink-primary hover:bg-canvas-paper'}`}>
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0 text-ink-muted"><path d={item.icon} /></svg>
                       <span>{item.label}</span>
                     </a>

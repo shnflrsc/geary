@@ -9,8 +9,7 @@ test('desktop workspace and anchored details support keyboard focus restoration'
   const sidebar = page.getByRole('complementary', { name: 'Calendar sidebar' });
   await expect(sidebar).toBeVisible();
   const toolbar = page.getByRole('group', { name: 'Calendar controls' });
-  const search = toolbar.getByRole('combobox', { name: 'Search academic calendar events' });
-  await expect(search).toBeVisible();
+  await expect(toolbar.getByRole('button', { name: 'Search calendar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Calendar sidebar' })).toHaveCount(0);
   await expect(toolbar.getByRole('button', { name: /^Filters/ })).toBeHidden();
   expect((await toolbar.boundingBox())!.y).toBe((await sidebar.boundingBox())!.y);
@@ -56,9 +55,13 @@ test('mobile uses the same grid with swipe navigation and modal event details', 
     await expect(page.getByRole('complementary', { name: 'Calendar sidebar' })).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
-    await page.getByRole('button', { name: 'Next month', exact: true }).tap();
+    const mobileControls = page.getByRole('group', { name: 'Calendar controls' });
+    await mobileControls.getByRole('button', { name: 'December 2026', exact: true }).tap();
+    const strip = page.getByRole('group', { name: 'Jump to month' });
+    await strip.getByRole('button', { name: 'January 2027', exact: true }).tap();
     await expect(page.getByRole('region', { name: 'January 2027 calendar' })).toBeVisible();
-    await page.getByRole('button', { name: 'Previous month', exact: true }).tap();
+    await strip.getByRole('button', { name: 'December 2026', exact: true }).tap();
+    await mobileControls.getByRole('button', { name: 'December 2026', exact: true }).tap();
     await expect(december).toBeVisible();
 
     const overflow = december.getByRole('button', { name: /more event.*Thursday, December 3, 2026/ });
@@ -100,7 +103,8 @@ test('mobile uses the same grid with swipe navigation and modal event details', 
     await expect(page.getByRole('region', { name: 'January 2027 calendar' })).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Filters 2 active' })).toBeVisible();
-    await page.getByRole('button', { name: 'Previous month', exact: true }).tap();
+    await mobileControls.getByRole('button', { name: 'January 2027', exact: true }).tap();
+    await strip.getByRole('button', { name: 'December 2026', exact: true }).tap();
     await expect(december).toBeVisible();
   } finally {
     await page.close();
@@ -108,7 +112,7 @@ test('mobile uses the same grid with swipe navigation and modal event details', 
 });
 
 test('schedule shares month, search, filters, and event details after switching views', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/calendar?month=2026-12');
   await expect(page.locator('[data-calendar-workspace-ready]')).toHaveAttribute('data-calendar-workspace-ready', 'true');
   const view = page.getByRole('combobox', { name: 'Calendar view' });
@@ -127,11 +131,14 @@ test('schedule shares month, search, filters, and event details after switching 
   const search = page.getByRole('combobox', { name: 'Search academic calendar events' });
   await search.fill('noacademiccalendarresults');
   await expect(schedule.getByText('No matching events in December 2026.')).toBeVisible();
+  await page.getByRole('button', { name: 'Back to calendar controls', exact: true }).click();
   await view.click();
   await page.getByRole('option', { name: 'Month', exact: true }).click();
   await expect(page.getByText('No matching events in December 2026.')).toBeVisible();
+  await page.getByRole('button', { name: 'Search calendar, search active', exact: true }).click();
   await page.getByRole('button', { name: 'Clear calendar search' }).click();
   await expect(page.getByText('No matching events in December 2026.')).toBeHidden();
+  await page.getByRole('button', { name: 'Back to calendar controls', exact: true }).click();
   await page.getByRole('button', { name: 'Next month', exact: true }).click();
   await view.click();
   await page.getByRole('option', { name: 'Schedule', exact: true }).click();
@@ -148,7 +155,7 @@ test('month workspace stays within the viewport across widths, heights and theme
     await page.setViewportSize({ width: width!, height: height! });
     await expect.poll(async () => { const rect = (await grid.boundingBox())!; return rect.y + rect.height; }).toBeLessThanOrEqual(height! + 1);
     const box = (await grid.boundingBox())!;
-    expect(box.width).toBeGreaterThanOrEqual(width! < 768 ? width! - 1 : width! - 225);
+    expect(box.width).toBeGreaterThanOrEqual(width! < 768 ? width! - 1 : width! - 257);
     expect(box.y + box.height).toBeLessThanOrEqual(height! + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width!);
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height! + 1);

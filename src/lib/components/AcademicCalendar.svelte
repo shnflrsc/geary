@@ -35,14 +35,23 @@
   let todayButton = $state<HTMLButtonElement>();
   let selectedCategories = $state<CalendarCategory[]>(['all', 'undergraduate', 'holiday']);
   let mobile = $state(false);
+  let reducedMotion = $state(false);
   let filterButton = $state<HTMLButtonElement>();
 
   onMount(() => {
     const media = window.matchMedia('(max-width: 767px)');
-    const update = () => { mobile = media.matches; };
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      mobile = media.matches;
+      reducedMotion = motion.matches;
+    };
     update();
     media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
+    motion.addEventListener('change', update);
+    return () => {
+      media.removeEventListener('change', update);
+      motion.removeEventListener('change', update);
+    };
   });
   let filtersOpen = $state(false);
   let monthStripOpen = $state(false);
@@ -198,7 +207,7 @@
       <div
         role="search"
         aria-label="Search calendar"
-        in:fade={{ duration: 150 }}
+        in:fade={{ duration: reducedMotion ? 0 : 150 }}
         class="flex shrink-0 items-center gap-2 border-b border-border-subtle px-2 py-1.5 md:gap-3 md:px-4"
       >
         <button
@@ -253,7 +262,7 @@
         id="calendar-month-strip"
         role="group"
         aria-label="Jump to month"
-        transition:slide={{ duration: 180 }}
+        transition:slide={{ duration: reducedMotion ? 0 : 180 }}
         class="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-border-subtle bg-canvas-paper px-2 py-2 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
       >
         {#each mobileMonthItems as item (item.key)}

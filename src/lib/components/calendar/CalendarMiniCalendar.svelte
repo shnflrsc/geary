@@ -44,7 +44,7 @@
           class:text-white={day.date === today}
           class:ring-2={day.date === selectedDate}
           class:ring-brand-crimson={day.date === selectedDate}
-          class:text-ink-muted={!day.inMonth && day.date !== today}>{day.day}</button>
+          class:text-ink-secondary={!day.inMonth && day.date !== today}>{day.day}</button>
       {/each}
     {/each}
   </div>

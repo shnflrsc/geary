@@ -234,7 +234,7 @@
         <button type="button"
           aria-label={query.trim() ? 'Search calendar, search active' : 'Search calendar'}
           aria-expanded={searchOpen} aria-controls="calendar-search"
-          onclick={() => void expandSearch()} class={buttonClass + ' text-white'}><CalendarIcon name="search" /></button>
+          onclick={() => void expandSearch()} class={buttonClass}><CalendarIcon name="search" /></button>
         <button type="button" onclick={goToToday} aria-label="Go to today"
           class="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-subtle hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-brand-crimson">
           <span class="grid h-6 w-6 place-items-center rounded border border-current text-[11px] font-bold leading-none">{todayDayNum}</span>
@@ -293,7 +293,7 @@
         <button bind:this={searchButton} type="button"
           aria-label={query.trim() ? 'Search calendar, search active' : 'Search calendar'}
           aria-expanded={searchOpen} aria-controls="calendar-search"
-          onclick={() => void expandSearch()} class={buttonClass + ' text-white'}><CalendarIcon name="search" /></button>
+          onclick={() => void expandSearch()} class={buttonClass}><CalendarIcon name="search" /></button>
         <Select.Root type="single" bind:value={view}>
           <Select.Trigger aria-label="Calendar view" class={buttonClass + ' w-28 justify-between'}>
             {view === 'month' ? 'Month' : 'Schedule'}

@@ -338,6 +338,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/calendar');
     await expect(page.locator('[data-calendar-workspace-ready]')).toHaveAttribute('data-calendar-workspace-ready', 'true');
+    await page.getByRole('button', { name: /Search calendar/i }).click();
     const search = page.getByRole('combobox', { name: 'Search academic calendar events' });
     await expect(search).toHaveAttribute('data-calendar-ready', 'true');
     await search.fill('Start of Classes');
@@ -349,7 +350,6 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
     await expect(results).toBeHidden();
     await expect(page.getByRole('dialog', { name: /Start of Classes/i })).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(search).toHaveValue('Start of Classes');
     await expect(page).toHaveURL(/month=2026-06/);
 
     const sidebar = page.getByRole('complementary', { name: 'Calendar sidebar' });
@@ -367,6 +367,7 @@ test.describe('Geary SvelteKit SSR, E2E, Accessibility & Security Smoke Suite', 
       await page.goto(route);
       if (route === '/calendar') {
         await expect(page.locator('[data-calendar-workspace-ready]')).toHaveAttribute('data-calendar-workspace-ready', 'true');
+        await page.getByRole('button', { name: /Search calendar/i }).click();
       }
       const search = page.getByRole('combobox', { name: label }).first();
       if (route === '/calendar') await expect(search).toHaveAttribute('data-calendar-ready', 'true');

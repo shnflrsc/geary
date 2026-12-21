@@ -19,7 +19,7 @@ export async function loadDocumentOffices(env?: DbEnv) {
     .filter((record) => record.status !== 'inactive')
     .map((record) => {
       const row = toDirectoryRow(record);
-      const targetId = relationships.find((relation) => relation.sourceId === 'record:bulsu-offices:' + record.id)?.targetId;
+      const targetId = relationships.find((relation) => relation.sourceId === 'record:satellite-campus-offices:' + record.id)?.targetId;
       let mapHref: string | undefined;
       if (targetId?.startsWith('building:')) mapHref = resolveMapHref(buildings, { building: targetId.slice('building:'.length) });
       else if (targetId?.startsWith('location:')) {

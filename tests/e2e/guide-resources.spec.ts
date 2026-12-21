@@ -26,7 +26,7 @@ test('shows all five resource types in the guide Markdown editor and public guid
   const slug = 'relationship-authoring-guide-fixture';
   const cards = {
     'Guide fixture': '/guides/bulsu-library-guide',
-    'Directory fixture': '/directories/bulsu-offices',
+    'Directory fixture': '/directories/satellite-campus-offices',
     'Map fixture': '/map?building=pimentel-hall',
     'Calendar fixture': '/calendar?month=2027-04&event=2027-04-10',
   };
@@ -106,7 +106,7 @@ test('document offices are selected from the directory and link to matching map 
   const procedure = page.getByRole('region', { name: 'Request Procedure' });
   await expect(procedure.getByText(/College Dean's Office, E-Library, Accounting Office, OSAS, and Registrar/)).toBeVisible();
   await expect(procedure.getByRole('link', { name: /Cashier's Office on the Main Campus map/ })).toHaveAttribute('href', '/map?building=flores-hall&location=flores-cashier');
-  await page.goto('/directories/bulsu-offices?record=main-campus-office-of-the-university-registrar');
+  await page.goto('/directories/satellite-campus-offices?record=main-campus-office-of-the-university-registrar');
   const linkedEntry = page.locator('[data-linked-record]:visible');
   await expect(linkedEntry).toContainText('Office of the University Registrar');
   await expect(linkedEntry).toBeInViewport();
@@ -129,7 +129,7 @@ test('document offices are selected from the directory and link to matching map 
   await signIn(page, baseURL!);
   const located = await page.request.post('/admin/directories/relationships', {
     headers: { Origin: baseURL! },
-    form: { kind: 'located-at', sourceId: 'record:bulsu-offices:main-campus-office-of-the-student-affairs-and-services-main-campus', targetId: 'location:flores-hall::office-of-the-student-affairs-and-services' },
+    form: { kind: 'located-at', sourceId: 'record:satellite-campus-offices:main-campus-office-of-the-student-affairs-and-services-main-campus', targetId: 'location:flores-hall::office-of-the-student-affairs-and-services' },
   });
   expect(located.ok()).toBe(true);
   await page.goto('/admin/documents/certificate-of-good-moral-character');

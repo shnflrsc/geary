@@ -14,7 +14,7 @@
       : (data.categories[0]?.slug ?? '');
   });
 
-  let activeCategory = $state(untrack(() => data.categories[0]?.slug ?? ''));
+  let activeCategory = $state(untrack(() => initialCategory));
 
   $effect(() => {
     activeCategory = initialCategory;

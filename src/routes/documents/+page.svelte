@@ -67,7 +67,7 @@
 />
 
 <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-  <header class="mx-auto mb-10 max-w-3xl text-center">
+  <div class="mx-auto mb-10 max-w-3xl text-center">
     <h1 class="inline-flex items-center justify-center gap-3 font-heading text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-[-0.03em] text-ink-primary">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 shrink-0 text-brand-crimson sm:h-10 sm:w-10">
         <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z M14 2v4a2 2 0 0 0 2 2h4 M9 13h6 M9 17h6" />
@@ -77,7 +77,7 @@
     <p class="mt-4 text-pretty text-base sm:text-lg leading-relaxed text-ink-secondary">
       Find the requirements, fees, and steps for requesting BulSU documents.
     </p>
-  </header>
+  </div>
 
   <div class="hidden overflow-x-auto rounded-xl border border-border-subtle bg-surface-card md:block">
     <table class="w-full text-left text-sm">

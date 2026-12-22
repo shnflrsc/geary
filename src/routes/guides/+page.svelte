@@ -58,7 +58,7 @@
 />
 
 <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
-  <header class="mx-auto mb-10 max-w-3xl text-center">
+  <div class="mx-auto mb-10 max-w-3xl text-center">
     <h1 class="inline-flex items-center justify-center gap-3 font-heading text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-[-0.03em] text-ink-primary">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8 shrink-0 text-brand-crimson sm:h-10 sm:w-10">
         <path d="M12 7v14 M3 18V5a2 2 0 0 1 2-2h2a5 5 0 0 1 5 4 5 5 0 0 1 5-4h2a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1h-3a5 5 0 0 0-5 2 5 5 0 0 0-5-2H4a1 1 0 0 1-1-1Z" />
@@ -84,7 +84,7 @@
         </button>
       {/each}
     </div>
-  </header>
+  </div>
 
   <div class="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
     {#each filteredArticles as article (article.slug)}

@@ -79,7 +79,7 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
       expect(detailBounds.width).toBeCloseTo(listBounds.width, 0);
       expect(detailBounds.x).toBeCloseTo(listBounds.x, 0);
       await expect(page.locator('article script')).toHaveCount(0);
-      await page.getByRole('link', { name: 'Back to contributions' }).click();
+      await page.getByRole('link', { name: 'Back', exact: true }).click();
       await expect(filters.getByRole('link', { name: 'New', exact: true })).toHaveAttribute('aria-current', 'true');
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(scrollTop, 0);
       await card.click();

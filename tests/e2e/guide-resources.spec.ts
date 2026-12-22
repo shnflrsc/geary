@@ -312,7 +312,7 @@ test('admin calendar edits events from the shared calendar workspace', async ({ 
   await page.goto('/admin/calendar?month=2027-04', { waitUntil: 'networkidle' });
   const heading = page.getByRole('heading', { name: 'Academic Calendar', exact: true });
   const header = page.locator('header').filter({ has: heading });
-  const editCalendar = header.getByRole('button', { name: 'Edit calendar', exact: true });
+  const editCalendar = page.getByRole('button', { name: 'Edit calendar', exact: true });
   await expect(heading).toHaveCount(1);
   await expect(header.getByText(/^\d+ events$/)).toBeVisible();
   await editCalendar.click();

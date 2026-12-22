@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { PageProps } from './$types';
   import { page } from '$app/state';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import ArticleCard from '#lib/components/ArticleCard.svelte';
   import SeoHead from '#lib/components/SeoHead.svelte';
   import { buildBreadcrumbJsonLd } from '#lib/seo';
@@ -14,7 +14,7 @@
       : (data.categories[0]?.slug ?? '');
   });
 
-  let activeCategory = $state('');
+  let activeCategory = $state(untrack(() => data.categories[0]?.slug ?? ''));
 
   $effect(() => {
     activeCategory = initialCategory;
@@ -74,7 +74,7 @@
           type="button"
           aria-pressed={activeCategory === category.slug}
           onclick={() => (activeCategory = category.slug)}
-          class={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson ${
+          class={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson ${
             activeCategory === category.slug
               ? 'border-brand-crimson-solid bg-brand-crimson-solid text-white'
               : 'border-border-subtle bg-surface-card text-ink-primary hover:border-brand-crimson'

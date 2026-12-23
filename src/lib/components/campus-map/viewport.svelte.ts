@@ -158,6 +158,7 @@ export function createMapViewport() {
         };
       },
       onComplete: () => {
+        viewBox = target;
         targetViewBox = null;
         focusAnimation = undefined;
       },

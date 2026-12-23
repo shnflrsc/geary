@@ -136,7 +136,10 @@
         {/if}
       {/each}
     </div>
-    <div bind:this={directoryEntries}>
+    <div bind:this={directoryEntries} class="space-y-2">
+      <p class="text-xs text-ink-secondary" aria-live="polite">
+        Showing {visible.length} of {rows.length}
+      </p>
       {#if visible.length}
         <div class="hidden overflow-x-auto rounded-xl border border-border-subtle bg-surface-card md:block">
           <table class="w-full text-left text-sm">

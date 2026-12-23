@@ -759,8 +759,8 @@ Test body.
     await expect(inspector).toContainText('Tindahan ni Ka Ekek');
 
     await page.locator('button[aria-label="Zoom in map"]').click();
+    await expect(mapSvg).not.toHaveAttribute('viewBox', '-120 -520 1240 1380');
     const zoomedViewBox = await mapSvg.getAttribute('viewBox');
-    expect(zoomedViewBox).not.toBe('-120 -520 1240 1380');
 
     // Verify 1-finger touch drag pan and 2-finger pinch zoom update SVG viewBox
     await mapSvg.evaluate((svg) => {

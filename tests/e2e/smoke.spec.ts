@@ -4,7 +4,7 @@ import { execSync } from 'node:child_process';
 import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATEGORY_SLUGS } from '../../src/data/categories';
-import { ASK_GEARY_ENABLED } from '../../src/lib/event-config';
+import { AMBIENT_BUBBLES_ENABLED, ASK_GEARY_ENABLED } from '../../src/lib/event-config';
 
 const ARTICLES_DIR = resolve(process.cwd(), 'src/content/articles');
 
@@ -995,6 +995,7 @@ Test body.
   test('TC-E2E-10: ambient question bubbles respect responsive visibility, overflow, and collision bounds', async ({
     page,
   }) => {
+    test.skip(!AMBIENT_BUBBLES_ENABLED, 'Ambient question bubbles are disabled.');
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
     const mobileVisible = await page

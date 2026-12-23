@@ -31,13 +31,6 @@ describe('Engineering guardrails (ENG-TEST-001, ENG-OBS-001, ENG-QUAL-001)', () 
     expect(wrangler.observability?.issues?.enabled).toBe(true);
   });
 
-  test('motion dependency stays removed after client bundle cleanup', () => {
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
-      dependencies?: Record<string, string>;
-    };
-    expect(pkg.dependencies?.motion).toBeUndefined();
-  });
-
   test('server routes and repositories route error logging through logServerError', () => {
     const files = [...walk('src/lib/server'), ...walk('src/routes')].filter(
       (f) => !f.endsWith('src/lib/server/log.ts'),

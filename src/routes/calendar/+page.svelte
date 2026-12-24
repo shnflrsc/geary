@@ -17,4 +17,9 @@
 />
 
 <h1 class="sr-only">Academic Calendar</h1>
+{#if data.calendar.events.length && data.calendar.events.every((event) => !event.lastVerifiedAt)}
+  <p role="note" class="mx-auto max-w-5xl px-4 pt-4 text-xs leading-relaxed text-ink-secondary">
+    Geary has not recorded a verification for these calendar dates. Confirm deadlines with the university before acting on them.
+  </p>
+{/if}
 <AcademicCalendar meta={data.calendar.meta} events={data.calendar.events} relationships={data.relationships} turnstileSiteKey={data.turnstileSiteKey} />

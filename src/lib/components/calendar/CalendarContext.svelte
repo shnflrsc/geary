@@ -75,6 +75,12 @@
       <p class="mt-2 text-sm font-medium capitalize text-ink-secondary">{event.lifecycle}</p>
     {/if}
     {#if event.subjectToPresidentialChange}<p class="mt-3 text-sm text-ink-secondary">{presidentialNote}</p>{/if}
+    {#if event.lastVerifiedAt}<p class="mt-2 text-xs text-ink-secondary">Last verified {event.lastVerifiedAt.slice(0, 10)}</p>{/if}
+    {#if event.verificationStatus === 'outdated' || event.verificationStatus === 'expired' || event.verificationStatus === 'superseded' || event.verificationStatus === 'disputed' || (event.validUntil && event.validUntil < new Date().toISOString())}
+      <p role="note" class="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-relaxed text-ink-primary">
+        This calendar entry needs confirmation with the university before you rely on the date.
+      </p>
+    {/if}
 
     <DirectoryRelatedRecords actions={relationships['event:' + event.id]} variant="calendar" />
     {#if onEdit || onDelete}

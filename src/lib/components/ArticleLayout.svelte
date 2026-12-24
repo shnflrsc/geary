@@ -11,7 +11,7 @@
   import TableOfContents, { type HeadingItem } from './TableOfContents.svelte';
   import type { CategoryMeta } from '../../data/categories';
   import type { ArticleSource } from '#lib/articles';
-  import type { ArticleFreshness } from '#lib/freshness';
+  import ReliabilityNotice from './ReliabilityNotice.svelte';
   import DirectoryRelatedRecords from './DirectoryRelatedRecords.svelte';
   import type { ResourceAction } from '#lib/resource-links';
 
@@ -20,7 +20,8 @@
     guideSlug: string;
     turnstileSiteKey: string;
     formattedDate: string;
-    freshness?: ArticleFreshness;
+    lastVerifiedAt?: string | null;
+    notice?: { message: string } | null;
     verifiedBy?: string | null;
     articleUrl: string;
     categoryMeta: CategoryMeta;
@@ -36,7 +37,8 @@
     guideSlug,
     turnstileSiteKey,
     formattedDate,
-    freshness,
+    lastVerifiedAt = null,
+    notice = null,
     verifiedBy,
     articleUrl,
     categoryMeta,
@@ -190,18 +192,13 @@
         <p class="text-xs font-medium text-ink-secondary">
           Last Updated: {formattedDate}
         </p>
-        <MetadataChips {freshness} {verifiedBy} {formattedDate} class="w-full sm:w-auto" />
+        <MetadataChips {lastVerifiedAt} {verifiedBy} {formattedDate} class="w-full sm:w-auto" />
       </div>
 
       <ShareControls {title} {articleUrl} kind="student guide" />
     </div>
 
-    {#if freshness?.status === 'stale'}
-      <p role="note" class="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs leading-relaxed text-ink-primary">
-        Last updated {formattedDate}. Fees, deadlines, or requirements may have changed—confirm directly with the concerned BulSU office or
-        <a href="/contribute" class="font-medium text-brand-crimson hover:underline">suggest an update</a>.
-      </p>
-    {/if}
+    <ReliabilityNotice {notice} />
   </div>
 
   <div

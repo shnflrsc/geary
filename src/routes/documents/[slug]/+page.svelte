@@ -42,7 +42,8 @@
       categoryMeta={data.categoryMeta}
       formattedDate={data.formattedDate}
       pageUrl={data.documentUrl}
-      freshness={data.freshness}
+      lastVerifiedAt={data.reliability.lastVerifiedAt}
+      notice={data.reliability.notice}
       verifiedBy={doc.verifiedBy}
     />
 

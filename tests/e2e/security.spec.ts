@@ -128,12 +128,10 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
     await expect(page.getByRole('heading', { name: 'Requires attention' })).toBeVisible();
     await expect(page.getByRole('list', { name: 'Freshness totals' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Information inventory' })).toBeVisible();
-    for (const route of ['articles', 'documents', 'directories']) {
-      const link = page.locator(`a[href="/admin/${route}?freshness=stale"]`).last();
-      await link.click();
-      await expect(page.getByRole('combobox', { name: 'Filter by freshness' })).toHaveValue('stale');
-      await page.goto('/admin', { waitUntil: 'networkidle' });
-    }
+    await page.getByRole('link', { name: 'Open the maintenance queue' }).click();
+    await expect(page).toHaveURL(/\/admin\/health/);
+    await expect(page.getByRole('heading', { name: 'Resource Health' })).toBeVisible();
+    await page.goto('/admin', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Create', exact: true }).press('Enter');
     await page.getByRole('menuitem', { name: 'Document', exact: true }).click();
     await expect(page).toHaveURL(/\/admin\/documents\/new$/);

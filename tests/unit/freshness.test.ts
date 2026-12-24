@@ -3,23 +3,37 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { migrate } from 'drizzle-orm/libsql/migrator';
-import { getArticleFreshness, hasTimeSensitiveClaims } from '../../src/lib/freshness';
+import {
+  calculateFreshness,
+  classifyFreshnessScore,
+  defaultVolatilityForGuide,
+  hasTimeSensitiveClaims,
+  publicReliabilityNotice,
+} from '../../src/lib/freshness';
+import { filterHealthQueue, loadResourceHealth, maintenancePriority } from '../../src/lib/server/resource-health';
 import { getDb } from '../../src/lib/server/db';
-import { editorUsers } from '../../src/lib/server/db/schema';
+import { articles, editorUsers } from '../../src/lib/server/db/schema';
 import { loadArticleBySlug } from '../../src/lib/server/repositories/articles';
 import {
+  configureResourceReview,
   deleteArticle,
   getArticleVerifierName,
+  listOpenFlags,
+  listVerificationHistory,
+  openReviewFlag,
   resolveArticleVerification,
+  resolveReviewFlag,
   updateAccountProfile,
   upsertArticle,
   verifyArticleToday,
+  verifyResource,
 } from '../../src/lib/server/repositories/admin';
+import { eq } from 'drizzle-orm';
 
 const TEST_DB_PATH = resolve(import.meta.dir, '.tmp-freshness.db');
 const TEST_ENV = { TURSO_DATABASE_URL: `file:${TEST_DB_PATH}` };
 
-describe('Article freshness indicator and admin verification', () => {
+describe('Resource freshness and verification', () => {
   const now = new Date('2026-12-16T00:00:00.000Z');
 
   beforeAll(async () => {
@@ -44,70 +58,80 @@ describe('Article freshness indicator and admin verification', () => {
     expect(hasTimeSensitiveClaims('The main gate is along MacArthur Highway.')).toBe(false);
   });
 
-  test('evaluates current, aging, stale thresholds and 0-100% freshness score', () => {
-    // Same day -> 100%
-    const sameDay = getArticleFreshness(
-      { updatedDate: '2026-12-16', category: 'enrollment', body: 'Steps' },
-      now,
+  test('scores verification age with the linear review-interval model', () => {
+    const verified = calculateFreshness(
+      { lastVerifiedAt: '2026-12-16T00:00:00.000Z', volatility: 'moderate' },
+      { now },
     );
-    expect(sameDay.status).toBe('current');
-    expect(sameDay.score).toBe(100);
+    expect(verified.freshnessScore).toBe(100);
+    expect(verified.classification).toBe('fresh');
 
-    // Time-sensitive category: 90d current (50%), 180d aging, >180d stale (0%)
-    const currentRes = getArticleFreshness(
-      { updatedDate: '2026-10-15', category: 'enrollment', body: 'Steps' },
-      now,
+    const due = calculateFreshness(
+      { lastVerifiedAt: '2026-09-17T00:00:00.000Z', volatility: 'moderate' },
+      { now },
     );
-    expect(currentRes.status).toBe('current');
-    expect(currentRes.score).toBeGreaterThan(50);
+    expect(due.freshnessScore).toBe(50);
+    expect(due.classification).toBe('review-required');
 
-    const agingRes = getArticleFreshness(
-      { updatedDate: '2026-08-01', category: 'enrollment', body: 'Steps' },
-      now,
+    const critical = calculateFreshness(
+      { lastVerifiedAt: '2026-06-19T00:00:00.000Z', volatility: 'moderate' },
+      { now },
     );
-    expect(agingRes.status).toBe('aging');
-    expect(agingRes.score).toBeGreaterThan(0);
-    expect(agingRes.score).toBeLessThan(50);
+    expect(critical.freshnessScore).toBe(0);
+    expect(critical.classification).toBe('critical');
 
-    const staleRes = getArticleFreshness(
-      { updatedDate: '2026-01-01', category: 'scholarships', body: 'Steps' },
-      now,
-    );
-    expect(staleRes.status).toBe('stale');
-    expect(staleRes.score).toBe(0);
-
-    // Evergreen category without fee/deadline claims uses 180d / 365d
-    expect(
-      getArticleFreshness(
-        { updatedDate: '2026-08-01', category: 'campus', body: 'Building info' },
-        now,
-      ).status,
-    ).toBe('current');
-
-    // Evergreen category WITH fee claim tightens to 90d / 180d
-    expect(
-      getArticleFreshness(
-        { updatedDate: '2026-08-01', category: 'campus', body: 'ID replacement fee is ₱150.' },
-        now,
-      ).status,
-    ).toBe('aging');
-
-    // Explicit freshnessMode overrides auto detection
-    expect(
-      getArticleFreshness(
-        { updatedDate: '2026-08-01', category: 'campus', body: 'ID fee ₱150.', freshnessMode: 'evergreen' },
-        now,
-      ).status,
-    ).toBe('current');
-    expect(
-      getArticleFreshness(
-        { updatedDate: '2026-08-01', category: 'campus', body: 'Building info', freshnessMode: 'time-sensitive' },
-        now,
-      ).status,
-    ).toBe('aging');
+    expect(classifyFreshnessScore(75)).toBe('upcoming');
+    expect(classifyFreshnessScore(50)).toBe('review-required');
+    expect(classifyFreshnessScore(25)).toBe('high-priority');
+    expect(classifyFreshnessScore(0)).toBe('critical');
   });
 
-  test('verifyArticleToday bumps updatedDate in Turso without modifying prose', async () => {
+  test('leaves unverified and static resources without a numeric score', () => {
+    expect(calculateFreshness({}, { now }).freshnessScore).toBeNull();
+    expect(calculateFreshness({}, { now }).classification).toBe('unverified');
+    const custom = calculateFreshness(
+      { lastVerifiedAt: '2026-12-01T00:00:00.000Z', reviewIntervalDays: 10, volatility: 'low' },
+      { now },
+    );
+    expect(custom.reviewIntervalDays).toBe(10);
+    expect(custom.freshnessScore).toBe(25);
+    const stat = calculateFreshness(
+      { lastVerifiedAt: '2020-01-01T00:00:00.000Z', volatility: 'static' },
+      { now },
+    );
+    expect(stat.freshnessScore).toBeNull();
+    expect(stat.classification).toBe('static');
+    expect(stat.staticExempt).toBe(true);
+  });
+
+  test('keeps confirmed reliability states separate from time-based freshness', () => {
+    const outdated = calculateFreshness(
+      { lastVerifiedAt: now.toISOString(), volatility: 'low', verificationStatus: 'outdated' },
+      { now },
+    );
+    expect(outdated.freshnessScore).toBe(100);
+    expect(outdated.reviewStatus).toBe('outdated');
+    const expired = calculateFreshness(
+      { lastVerifiedAt: now.toISOString(), volatility: 'high', validUntil: '2026-12-01' },
+      { now },
+    );
+    expect(expired.reviewStatus).toBe('expired');
+    expect(publicReliabilityNotice({
+      reviewStatus: 'fresh',
+      verificationStatus: 'verified',
+      consequential: true,
+      hasRecordedVerification: true,
+    })).toBeNull();
+    expect(publicReliabilityNotice({
+      reviewStatus: 'unverified',
+      verificationStatus: 'unverified',
+      consequential: true,
+      hasRecordedVerification: false,
+    })?.kind).toBe('unverified');
+    expect(defaultVolatilityForGuide({ category: 'enrollment' })).toBe('moderate');
+  });
+
+  test('verifyArticleToday records verification without changing content or updatedDate', async () => {
     await upsertArticle(
       {
         slug: 'freshness-verify-test',
@@ -123,13 +147,29 @@ describe('Article freshness indicator and admin verification', () => {
 
     const before = await loadArticleBySlug('freshness-verify-test', TEST_ENV);
     expect(before?.data.updatedDate.toISOString().slice(0, 10)).toBe('2025-01-01');
+    expect(before?.lastVerifiedAt).toBeNull();
 
     await verifyArticleToday('freshness-verify-test', 'admin-tester', TEST_ENV);
     const after = await loadArticleBySlug('freshness-verify-test', TEST_ENV);
     expect(after?.body).toBe('Original content.');
-    expect(after?.data.updatedDate.toISOString().slice(0, 10)).toBe(
-      new Date().toISOString().slice(0, 10),
+    expect(after?.data.updatedDate.toISOString().slice(0, 10)).toBe('2025-01-01');
+    expect(after?.lastVerifiedAt).toBeTruthy();
+    expect((await listVerificationHistory('guide', 'freshness-verify-test', TEST_ENV)).length).toBe(1);
+
+    await upsertArticle(
+      {
+        slug: 'freshness-verify-test',
+        title: 'Freshness Verify Test',
+        category: 'enrollment',
+        updatedDate: '2026-12-16',
+        body: 'Edited content.',
+      },
+      'admin-tester',
+      TEST_ENV,
     );
+    const edited = await loadArticleBySlug('freshness-verify-test', TEST_ENV);
+    expect(edited?.lastVerifiedAt).toBe(after?.lastVerifiedAt);
+    expect(edited?.body).toBe('Edited content.');
 
     await deleteArticle('freshness-verify-test', 'admin-tester', TEST_ENV);
   });
@@ -160,4 +200,53 @@ describe('Article freshness indicator and admin verification', () => {
     await deleteArticle(article.slug, actor.githubLogin, TEST_ENV);
   });
 
+  test('flags stay independent of freshness and queue priority prefers confirmed problems', async () => {
+    await upsertArticle(
+      {
+        slug: 'flag-test',
+        title: 'Flag Test',
+        category: 'campus-life',
+        updatedDate: '2026-12-16',
+        body: 'Campus note.',
+        isNew: true,
+      },
+      'admin-tester',
+      TEST_ENV,
+    );
+    await verifyResource('guide', 'flag-test', 'admin-tester', TEST_ENV);
+    const flagId = await openReviewFlag('guide', 'flag-test', 'reported-inaccuracy', 'Reader report', 'admin-tester', TEST_ENV);
+    expect((await listOpenFlags('guide', 'flag-test', TEST_ENV)).map((flag) => flag.id)).toContain(flagId);
+    const fresh = calculateFreshness({ lastVerifiedAt: new Date().toISOString(), volatility: 'low' });
+    expect(fresh.classification).toBe('fresh');
+    await configureResourceReview('guide', 'flag-test', 'admin-tester', { verificationStatus: 'outdated' }, TEST_ENV);
+    const db = await getDb(TEST_ENV);
+    const [row] = await db.select().from(articles).where(eq(articles.slug, 'flag-test')).limit(1);
+    expect(row?.verificationStatus).toBe('outdated');
+    await resolveReviewFlag(flagId, 'admin-tester', TEST_ENV);
+    expect(await listOpenFlags('guide', 'flag-test', TEST_ENV)).toEqual([]);
+
+    expect(maintenancePriority({
+      reviewStatus: 'outdated',
+      verificationStatus: 'outdated',
+      impact: 3,
+      openFlags: 0,
+      daysOverdue: 0,
+      freshnessScore: 100,
+    })).toBeGreaterThan(maintenancePriority({
+      reviewStatus: 'critical',
+      verificationStatus: 'verified',
+      impact: 1,
+      openFlags: 0,
+      daysOverdue: 200,
+      freshnessScore: 0,
+    }));
+
+    const health = await loadResourceHealth(TEST_ENV);
+    expect(health.total).toBeGreaterThan(0);
+    expect(health.outdated).toBeGreaterThan(0);
+    expect(health.queue.every((item) => item.freshnessScore == null || item.freshnessScore >= 0)).toBe(true);
+    const filtered = filterHealthQueue(health.queue, { status: 'outdated', query: 'flag' });
+    expect(filtered.rows.some((item) => item.id === 'flag-test')).toBe(true);
+    await deleteArticle('flag-test', 'admin-tester', TEST_ENV);
+  });
 });

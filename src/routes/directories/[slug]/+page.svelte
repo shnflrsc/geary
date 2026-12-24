@@ -106,7 +106,8 @@
       description={dir.description}
       formattedDate={data.formattedDate}
       pageUrl={data.directoryUrl}
-      freshness={data.freshness}
+      lastVerifiedAt={data.reliability.lastVerifiedAt}
+      notice={data.reliability.notice}
       verifiedBy={dir.verifiedBy}
     />
 

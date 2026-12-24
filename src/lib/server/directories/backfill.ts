@@ -6,7 +6,6 @@ import { loadDirectoryBySlugFromDb } from '#lib/server/repositories/directories'
 import { loadMapDataset } from './locations';
 import { loadAllDocumentsFromDb } from './documents';
 import { syncGuideReferences, syncDocumentIssuer } from './sync-references';
-import { rebuildAcreIndex } from './acre';
 import { resolveMapHref } from '#lib/resource-links';
 
 function normalize(value: string) {
@@ -17,10 +16,7 @@ function normalize(value: string) {
 export async function backfillCanonicalReferences(env?: DbEnv) {
   const db = await getDb(env);
   const stateId = 'canonical-directory-references-v1';
-  if ((await db.select().from(seedState).where(eq(seedState.id, stateId))).length) {
-    await rebuildAcreIndex(env);
-    return;
-  }
+  if ((await db.select().from(seedState).where(eq(seedState.id, stateId))).length) return;
   const directory = await loadDirectoryBySlugFromDb('satellite-campus-offices', env);
   const map = await loadMapDataset(env).catch(() => null);
   if (!directory?.records.length || !map) return;
@@ -51,5 +47,4 @@ export async function backfillCanonicalReferences(env?: DbEnv) {
     for (const guide of guides) await syncGuideReferences(tx, guide.slug, guide.html);
     await tx.insert(seedState).values({ id: stateId }).onConflictDoNothing();
   });
-  await rebuildAcreIndex(env);
 }

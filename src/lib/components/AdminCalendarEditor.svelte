@@ -22,7 +22,7 @@
     const eventId = page.url.searchParams.get('event');
     const event = eventId ? data.events.find((item) => item.id === eventId) : undefined;
     if (event) openEventEditor(event, '');
-    if (sharedHeader) return;
+    if (!sharedHeader) return;
     return registerHeader(headerStatus);
   });
 

@@ -73,7 +73,7 @@
   {#if variant === 'guide'}
     <section aria-labelledby={headingId} class="mt-8 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
       <p id={headingId} class="text-xs font-semibold uppercase tracking-wider text-ink-secondary">Related resources</p>
-      <ul class="mt-3 space-y-1.5">
+      <ul class="mt-3 space-y-3">
         {#each visible as action (action.href)}
           {@render item(action)}
         {/each}
@@ -81,7 +81,7 @@
       {#if rest.length}
         <details>
           <summary class="mt-2 cursor-pointer text-xs font-semibold uppercase tracking-wider text-ink-secondary">Show {rest.length} more</summary>
-          <ul class="mt-2 space-y-1.5">
+          <ul class="mt-3 space-y-3">
             {#each rest as action (action.href)}
               {@render item(action)}
             {/each}
@@ -99,15 +99,15 @@
         <span>Related resources</span>
       </h2>
       <div class="mt-3 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
-        <ul class="space-y-1.5">
+        <ul class="space-y-3">
           {#each visible as action (action.href)}
             {@render item(action)}
           {/each}
         </ul>
         {#if rest.length}
           <details>
-            <summary class="mt-2 cursor-pointer text-sm font-semibold text-ink-primary hover:text-brand-crimson">Show {rest.length} more</summary>
-            <ul class="mt-2 space-y-1.5">
+            <summary class="mt-3 cursor-pointer text-sm font-semibold text-ink-primary hover:text-brand-crimson">Show {rest.length} more</summary>
+            <ul class="mt-3 space-y-3">
               {#each rest as action (action.href)}
                 {@render item(action)}
               {/each}

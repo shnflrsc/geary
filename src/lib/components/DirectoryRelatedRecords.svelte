@@ -1,5 +1,4 @@
 <script lang="ts">
-  import GuideResourceCard from './GuideResourceCard.svelte';
   import { destinationIcons } from '#lib/resource-icons';
   import { domainLabels } from '#lib/geary-resources';
   import type { ResourceAction } from '#lib/resource-links';
@@ -11,19 +10,15 @@
   const { actions = [], variant }: { actions?: ResourceAction[]; variant: RelatedResourcesVariant } = $props();
   const headingId = $props.id();
 
-  const groups = $derived.by(() => {
+  const items = $derived.by(() => {
     const unique = new Map<string, ResourceAction>();
     for (const action of actions) {
       if (!unique.has(action.href)) unique.set(action.href, action);
     }
-    return order
-      .map((destination) => ({
-        destination,
-        label: domainLabels[destination],
-        items: [...unique.values()].filter((item) => item.destination === destination),
-      }))
-      .filter((group) => group.items.length > 0);
+    return order.flatMap((destination) => [...unique.values()].filter((item) => item.destination === destination));
   });
+  const visible = $derived(items.slice(0, PREVIEW));
+  const rest = $derived(items.slice(PREVIEW));
 </script>
 
 {#snippet icon(destination: ResourceAction['destination'], className: string)}
@@ -32,22 +27,13 @@
   </svg>
 {/snippet}
 
-{#snippet more(items: ResourceAction[], summaryClass: string, bodyClass: string)}
-  {#if items.length}
-    <details>
-      <summary class={summaryClass}>Show {items.length} more</summary>
-      <div class={bodyClass}>
-        {#each items as action (action.href)}
-          {@render item(action)}
-        {/each}
-      </div>
-    </details>
-  {/if}
-{/snippet}
-
 {#snippet item(action: ResourceAction)}
   {#if variant === 'guide'}
-    <GuideResourceCard {action} />
+    <li>
+      <a href={action.href} class="inline-flex items-baseline gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
+        {action.label}
+      </a>
+    </li>
   {:else if variant === 'document'}
     <li class="py-2.5 first:pt-0 last:pb-0">
       <a href={action.href} class="inline-flex items-baseline gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
@@ -81,19 +67,25 @@
   {/if}
 {/snippet}
 
-{#if groups.length}
+{#if items.length}
   {#if variant === 'guide'}
-    <section aria-labelledby={headingId} class="mt-8 space-y-4">
+    <section aria-labelledby={headingId} class="mt-8 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
       <p id={headingId} class="text-xs font-semibold uppercase tracking-wider text-ink-secondary">Related resources</p>
-      {#each groups as group (group.destination)}
-        <div class="space-y-2">
-          <p class="text-xs font-semibold uppercase tracking-wider text-ink-secondary">{group.label}</p>
-          {#each group.items.slice(0, PREVIEW) as action (action.href)}
-            {@render item(action)}
-          {/each}
-          {@render more(group.items.slice(PREVIEW), 'cursor-pointer text-xs font-semibold uppercase tracking-wider text-ink-secondary', 'mt-2 space-y-2')}
-        </div>
-      {/each}
+      <ul class="mt-3 space-y-1.5">
+        {#each visible as action (action.href)}
+          {@render item(action)}
+        {/each}
+      </ul>
+      {#if rest.length}
+        <details>
+          <summary class="mt-2 cursor-pointer text-xs font-semibold uppercase tracking-wider text-ink-secondary">Show {rest.length} more</summary>
+          <ul class="mt-2 space-y-1.5">
+            {#each rest as action (action.href)}
+              {@render item(action)}
+            {/each}
+          </ul>
+        </details>
+      {/if}
     </section>
   {:else if variant === 'document'}
     <section aria-labelledby={headingId}>
@@ -104,80 +96,70 @@
         </svg>
         <span>Related resources</span>
       </h2>
-      <div class="mt-3 space-y-4 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
-        {#each groups as group (group.destination)}
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{group.label}</h3>
+      <div class="mt-3 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
+        <ul class="divide-y divide-border-subtle">
+          {#each visible as action (action.href)}
+            {@render item(action)}
+          {/each}
+        </ul>
+        {#if rest.length}
+          <details>
+            <summary class="mt-2 cursor-pointer text-sm font-semibold text-ink-primary hover:text-brand-crimson">Show {rest.length} more</summary>
             <ul class="mt-2 divide-y divide-border-subtle">
-              {#each group.items.slice(0, PREVIEW) as action (action.href)}
+              {#each rest as action (action.href)}
                 {@render item(action)}
               {/each}
             </ul>
-            {#if group.items.length > PREVIEW}
-              <details>
-                <summary class="mt-2 cursor-pointer text-sm font-semibold text-ink-primary hover:text-brand-crimson">Show {group.items.length - PREVIEW} more</summary>
-                <ul class="mt-2 divide-y divide-border-subtle">
-                  {#each group.items.slice(PREVIEW) as action (action.href)}
-                    {@render item(action)}
-                  {/each}
-                </ul>
-              </details>
-            {/if}
-          </div>
-        {/each}
+          </details>
+        {/if}
       </div>
     </section>
   {:else if variant === 'directory'}
     <section aria-labelledby={headingId} class="mt-3 space-y-3 text-sm">
       <h3 id={headingId} class="font-semibold">Related resources</h3>
-      {#each groups as group (group.destination)}
-        <div>
-          <p class="text-xs font-semibold text-ink-secondary">{group.label}</p>
-          <div class="mt-1 space-y-1">
-            {#each group.items.slice(0, PREVIEW) as action (action.href)}
-              {@render item(action)}
-            {/each}
-            {@render more(group.items.slice(PREVIEW), 'cursor-pointer py-1 text-sm font-semibold text-ink-secondary', 'mt-1 space-y-1')}
-          </div>
-        </div>
-      {/each}
+      <div class="space-y-1">
+        {#each visible as action (action.href)}
+          {@render item(action)}
+        {/each}
+        {#if rest.length}
+          <details>
+            <summary class="cursor-pointer py-1 text-sm font-semibold text-ink-secondary">Show {rest.length} more</summary>
+            <div class="mt-1 space-y-1">
+              {#each rest as action (action.href)}
+                {@render item(action)}
+              {/each}
+            </div>
+          </details>
+        {/if}
+      </div>
     </section>
   {:else if variant === 'map'}
     <section aria-labelledby={headingId} class="mt-4 space-y-2">
       <h3 id={headingId} class="text-sm font-semibold">Related resources</h3>
-      {#each groups as group (group.destination)}
-        <div class="space-y-2">
-          <p class="text-xs font-semibold uppercase tracking-wide text-ink-secondary">{group.label}</p>
-          {#each group.items.slice(0, PREVIEW) as action (action.href)}
-            {@render item(action)}
-          {/each}
-          {@render more(group.items.slice(PREVIEW), 'cursor-pointer text-xs font-semibold text-ink-secondary', 'mt-2 space-y-2')}
-        </div>
-      {/each}
+      <div class="max-h-80 space-y-2 overflow-y-auto overscroll-contain pr-1">
+        {#each items as action (action.href)}
+          {@render item(action)}
+        {/each}
+      </div>
     </section>
   {:else}
     <section aria-labelledby={headingId} class="mt-3 border-t border-border-subtle pt-3">
       <h3 id={headingId} class="text-sm font-semibold">Related resources</h3>
-      {#each groups as group (group.destination)}
-        <div class="mt-2">
-          <p class="px-2 text-xs font-medium text-ink-secondary">{group.label}</p>
+      <ul class="mt-1 divide-y divide-border-subtle">
+        {#each visible as action (action.href)}
+          <li>{@render item(action)}</li>
+        {/each}
+      </ul>
+      {#if rest.length}
+        <details>
+          <summary class="cursor-pointer px-2 py-2 text-sm text-ink-secondary">Show {rest.length} more</summary>
           <ul class="mt-1 divide-y divide-border-subtle">
-            {#each group.items.slice(0, PREVIEW) as action (action.href)}
+            {#each rest as action (action.href)}
               <li>{@render item(action)}</li>
             {/each}
           </ul>
-          {#if group.items.length > PREVIEW}
-            <details>
-              <summary class="cursor-pointer px-2 py-2 text-sm text-ink-secondary">Show {group.items.length - PREVIEW} more</summary>
-              <ul class="mt-1 divide-y divide-border-subtle">
-                {#each group.items.slice(PREVIEW) as action (action.href)}
-                  <li>{@render item(action)}</li>
-                {/each}
-              </ul>
-            </details>
-          {/if}
-        </div>
-      {/each}
+        </details>
+      {/if}
     </section>
   {/if}
 {/if}

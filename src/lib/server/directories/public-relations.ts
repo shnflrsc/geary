@@ -107,6 +107,10 @@ function buildRelationshipMap(
     }
   }
 
+  for (const actions of Object.values(result)) {
+    actions.sort((a, b) => a.destination.localeCompare(b.destination) || a.label.localeCompare(b.label) || a.href.localeCompare(b.href));
+  }
+
   return result;
 }
 

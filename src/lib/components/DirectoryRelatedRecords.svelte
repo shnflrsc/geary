@@ -30,13 +30,15 @@
 {#snippet item(action: ResourceAction)}
   {#if variant === 'guide'}
     <li>
-      <a href={action.href} class="inline-flex items-baseline gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
+      <a href={action.href} class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
+        {@render icon(action.destination, 'h-4 w-4 shrink-0')}
         {action.label}
       </a>
     </li>
   {:else if variant === 'document'}
-    <li class="py-2.5 first:pt-0 last:pb-0">
-      <a href={action.href} class="inline-flex items-baseline gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
+    <li>
+      <a href={action.href} class="inline-flex items-center gap-1.5 text-sm font-medium text-brand-crimson hover:text-brand-crimson-hover hover:underline underline-offset-2 transition-colors focus-visible:outline-2 focus-visible:outline-brand-crimson">
+        {@render icon(action.destination, 'h-4 w-4 shrink-0')}
         {action.label}
       </a>
     </li>
@@ -97,7 +99,7 @@
         <span>Related resources</span>
       </h2>
       <div class="mt-3 rounded-xl border border-border-subtle bg-surface-card p-4 sm:p-5">
-        <ul class="divide-y divide-border-subtle">
+        <ul class="space-y-1.5">
           {#each visible as action (action.href)}
             {@render item(action)}
           {/each}
@@ -105,7 +107,7 @@
         {#if rest.length}
           <details>
             <summary class="mt-2 cursor-pointer text-sm font-semibold text-ink-primary hover:text-brand-crimson">Show {rest.length} more</summary>
-            <ul class="mt-2 divide-y divide-border-subtle">
+            <ul class="mt-2 space-y-1.5">
               {#each rest as action (action.href)}
                 {@render item(action)}
               {/each}
@@ -136,7 +138,7 @@
   {:else if variant === 'map'}
     <section aria-labelledby={headingId} class="mt-4 space-y-2">
       <h3 id={headingId} class="text-sm font-semibold">Related resources</h3>
-      <div class="max-h-80 space-y-2 overflow-y-auto overscroll-contain pr-1">
+      <div class="space-y-2">
         {#each items as action (action.href)}
           {@render item(action)}
         {/each}

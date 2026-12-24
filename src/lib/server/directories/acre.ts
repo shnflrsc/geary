@@ -266,14 +266,14 @@ export async function loadAcreMonitoring(env?: DbEnv) {
       left join directory_records dr on e.kind='record' and dr.id=e.record_id
       where not exists (select 1 from directory_relationships r where r.target_id=e.id)
       order by e.kind, name
-      limit 200
     `),
-    db.get<{ relationships: number; derived: number; unresolved: number; failed: number }>(sql`
+    db.get<{ relationships: number; derived: number; unresolved: number; failed: number; unreferenced: number }>(sql`
       select
         (select count(*) from directory_relationships) as relationships,
         (select count(*) from directory_relationships where id like 'acre:%' or id like 'guide-card:%') as derived,
         (select count(*) from acre_unresolved_references) as unresolved,
-        (select count(*) from acre_index_state where status='failed') as failed
+        (select count(*) from acre_index_state where status='failed') as failed,
+        (select count(*) from directory_entities e where not exists (select 1 from directory_relationships r where r.target_id=e.id)) as unreferenced
     `),
   ]);
   return { unresolved, failures, unreferenced, counts };

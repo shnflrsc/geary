@@ -106,6 +106,28 @@ test('hides unpublished calendar events from related resources and preserves man
   }
 });
 
+test('related resources collapse office directory and map presentations onto one destination', async () => {
+  const related = await loadPublicRelationshipsForEntity('document:transcript-of-records', env, db);
+  const registrar = related.filter((item) => item.label === 'Office of the University Registrar');
+  expect(registrar).toHaveLength(1);
+  expect(registrar[0]?.href).toBe('/directories/satellite-campus-offices?record=main-campus-office-of-the-university-registrar');
+  expect(related.some((item) => item.href.includes('location=registrar'))).toBe(false);
+  expect(related.some((item) => item.href.includes('location=flores-cashier'))).toBe(false);
+  expect(related.some((item) => item.href === '/directories/satellite-campus-offices?record=main-campus-cashiers-office')).toBe(true);
+
+  const office = await loadPublicRelationshipsForEntity(
+    'record:satellite-campus-offices:main-campus-office-of-the-university-registrar',
+    env,
+    db,
+  );
+  expect(office.some((item) => item.href === '/map?building=flores-hall&location=registrar')).toBe(true);
+  expect(office.some((item) => item.href === '/guides/bulsu-graduation-requirements')).toBe(true);
+
+  const scoped = await loadPublicRelationshipsForEntity('guide:bulsu-graduation-requirements', env, db);
+  expect(scoped.some((item) => item.href === '/directories/satellite-campus-offices?record=main-campus-office-of-the-university-registrar')).toBe(true);
+  expect(scoped.some((item) => item.href.includes('location=registrar'))).toBe(false);
+});
+
 test('rebuild is idempotent and restores derived edges after a wipe', async () => {
   await db.run(sql`delete from directory_relationships where id like 'acre:%'`);
   const first = await rebuildAcreIndex(env, db);

@@ -162,7 +162,8 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
   4. Record unresolved internal hrefs; skip external and self links.
   5. Hide unpublished calendar events from public related queries.
   6. Rebuild the index twice and confirm idempotent restoration of derived edges.
-- Pass criteria: Related Resources stay synchronized with authoritative content, structured relationships remain, and rebuild recovers a wiped derived index.
+  7. Confirm a document that references both an office directory record and that office's map location shows one Related Resources destination.
+- Pass criteria: Related Resources stay synchronized with authoritative content, structured relationships remain, directory and map presentations of the same office collapse to one destination, and rebuild recovers a wiped derived index.
 
 #### `TC-UNIT-10`: Wizard helpers — retired
 

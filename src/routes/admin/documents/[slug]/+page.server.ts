@@ -9,7 +9,7 @@ import {
   verifyDocumentToday,
 } from '#lib/server/repositories/admin';
 import { loadDocumentBySlugFromDb } from '#lib/server/repositories/documents';
-import { loadResourceReview, verifyResource } from '#lib/server/repositories/admin/verification';
+import { clearResourceVerification, loadResourceReview, verifyResource } from '#lib/server/repositories/admin/verification';
 import { handleConfigureReviewAction, handleFlagReviewAction, handleResolveFlagAction } from '#lib/server/review-actions';
 
 export const load: PageServerLoad = async ({ params, locals, url, platform }) => {
@@ -55,6 +55,8 @@ export const actions: Actions = {
       await upsertDocument(parsed, locals.adminUser!.githubLogin, platform?.env);
       if (verificationAction === 'verify') {
         await verifyResource('document', params.slug, locals.adminUser!.githubLogin, platform?.env, { verifiedBy: parsed.verifiedBy ?? null });
+      } else if (verificationAction === 'remove' || verificationAction === 'clear') {
+        await clearResourceVerification('document', params.slug, locals.adminUser!.githubLogin, platform?.env);
       }
       return { saved: true };
     } catch (err) {

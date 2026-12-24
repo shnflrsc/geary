@@ -67,6 +67,9 @@ export const actions: Actions = {
       );
       if (verificationAction === 'verify') {
         await verifyResource('guide', params.slug, locals.adminUser!.githubLogin, platform?.env, { verifiedBy: verifiedBy ?? null });
+      } else if (verificationAction === 'remove' || verificationAction === 'clear') {
+        const { clearResourceVerification } = await import('#lib/server/repositories/admin/verification');
+        await clearResourceVerification('guide', params.slug, locals.adminUser!.githubLogin, platform?.env);
       }
       return { saved: true };
     } catch (err) {

@@ -179,6 +179,29 @@ export async function verifyResource(
   return verifiedAt;
 }
 
+export async function clearResourceVerification(
+  type: FreshnessResourceType,
+  id: string,
+  actorLogin: string,
+  runtimeEnv?: AdminRuntimeEnv,
+) {
+  const loaded = await loadRow(type, id, runtimeEnv);
+  if (!loaded) throw new Error('Resource not found.');
+  await writeVerification(type, id, {
+    verifiedBy: null,
+    lastVerifiedAt: null,
+    verificationStatus: loaded.row.verificationStatus === 'verified' ? 'unverified' : loaded.row.verificationStatus,
+  }, runtimeEnv);
+  await recordAudit(loaded.db, {
+    actorLogin,
+    action: 'update',
+    entityType: auditType(type),
+    entityId: id,
+    summary: `Removed verification from ${type.replace('_', ' ')} "${loaded.title}"`,
+  });
+  await invalidatePublicCaches(runtimeEnv);
+}
+
 export async function configureResourceReview(
   type: FreshnessResourceType,
   id: string,

@@ -44,7 +44,7 @@
       pageUrl={data.documentUrl}
       lastVerifiedAt={data.reliability.lastVerifiedAt}
       notice={data.reliability.notice}
-      verifiedBy={doc.verifiedBy}
+      verifiedBy={data.reliability.lastVerifiedAt ? doc.verifiedBy : undefined}
     />
 
     {#if doc.summary}

@@ -108,7 +108,7 @@
       pageUrl={data.directoryUrl}
       lastVerifiedAt={data.reliability.lastVerifiedAt}
       notice={data.reliability.notice}
-      verifiedBy={dir.verifiedBy}
+      verifiedBy={data.reliability.lastVerifiedAt ? dir.verifiedBy : undefined}
     />
 
     {#if data.notesHtml}

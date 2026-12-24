@@ -85,7 +85,7 @@ export const load: PageServerLoad = async ({ params, url, platform }) => {
     preview: article.preview,
     modifiedTime: article.data.updatedDate.toISOString(),
     formattedDate: formatArticleDate(article.data.updatedDate),
-    verifiedBy: article.verifiedBy ?? null,
+    verifiedBy: article.lastVerifiedAt ? article.verifiedBy ?? null : null,
     reliability: publicResourceMeta(article, {
       type: 'guide',
       category: article.data.category,

@@ -14,7 +14,7 @@
   const verifiedDate = $derived(lastVerifiedAt ? lastVerifiedAt.slice(0, 10) : null);
 </script>
 
-{#if verifiedDate || verifiedBy}
+{#if verifiedDate}
   <div class={`flex min-w-0 flex-wrap items-center gap-2 ${className}`}>
     {#if verifiedDate}
       <span class="inline-flex min-w-0 items-center rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
@@ -56,7 +56,7 @@
       </div>
       <Dialog.Description class="mt-2 text-sm leading-relaxed text-ink-secondary">
         {#if verifiedBy}
-          <strong class="font-semibold text-ink-primary">Verified by {verifiedBy}</strong> means a Geary maintainer reviewed this page's details against official BulSU sources{verifiedDate ? ` as of ${verifiedDate}` : formattedDate ? ` and the page was last updated ${formattedDate}` : ''}.
+          <strong class="font-semibold text-ink-primary">Verified by {verifiedBy}</strong> means a Geary maintainer reviewed this page's details against official BulSU sources as of {verifiedDate}.
         {:else}
           Verification means a Geary maintainer reviewed this page's details against official BulSU sources.
         {/if}

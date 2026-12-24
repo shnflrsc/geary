@@ -54,7 +54,7 @@ Geary runs on SvelteKit (Svelte 5 runes) with Tailwind CSS and `@sveltejs/adapte
 #### `TC-UNIT-12`: Resource freshness, verification, and maintenance queue
 - ISO 25010 characteristic: Functional Suitability (*Functional Correctness*)
 - Inputs: `tests/unit/freshness.test.ts` with fixed verification dates and a migrated SQLite database.
-- Procedure: Assert score boundaries at verification, review due, and a full overdue interval; unknown scores without verification; static exemption; custom intervals; verification without content or `updatedDate` changes; content edits that preserve verification; confirmed status overrides; review flags; and queue priority that ranks confirmed problems above a low freshness score.
+- Procedure: Assert score boundaries at verification, review due, and a full overdue interval; unknown scores without verification; static exemption; custom intervals; verification without content or `updatedDate` changes; content edits that preserve verification even when a verifier name is saved again; confirmed status overrides; review flags; queue priority that ranks confirmed problems above a low freshness score; dashboard averages that exclude unverified and static records; and independent verification across separate guide records.
 - Pass criteria: Scores follow `max(0, min(100, 100 - 50 * daysSinceVerification / reviewIntervalDays))`, unverified resources stay unscored, and verification history is retained.
 
 ### 3.1 Layer 1: Typecheck, schema, and SSR build gate

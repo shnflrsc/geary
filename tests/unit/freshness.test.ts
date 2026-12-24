@@ -10,6 +10,7 @@ import {
   hasTimeSensitiveClaims,
   publicReliabilityNotice,
 } from '../../src/lib/freshness';
+import { publicResourceMeta } from '../../src/lib/public-reliability';
 import { filterHealthQueue, loadResourceHealth, maintenancePriority } from '../../src/lib/server/resource-health';
 import { getDb } from '../../src/lib/server/db';
 import { articles, editorUsers } from '../../src/lib/server/db/schema';
@@ -129,6 +130,19 @@ describe('Resource freshness and verification', () => {
       hasRecordedVerification: false,
     })?.kind).toBe('unverified');
     expect(defaultVolatilityForGuide({ category: 'enrollment' })).toBe('moderate');
+    expect(publicReliabilityNotice({
+      reviewStatus: 'unverified',
+      verificationStatus: 'unverified',
+      consequential: false,
+      hasRecordedVerification: false,
+    })).toBeNull();
+    expect(publicResourceMeta({ verifiedBy: 'Legacy name' }, { type: 'guide', category: 'campus-life' })).toEqual({
+      lastVerifiedAt: null,
+      verifiedBy: null,
+      notice: null,
+    });
+    expect(classifyFreshnessScore(76)).toBe('fresh');
+    expect(classifyFreshnessScore(75.1)).toBe('fresh');
   });
 
   test('verifyArticleToday records verification without changing content or updatedDate', async () => {
@@ -162,6 +176,7 @@ describe('Resource freshness and verification', () => {
         title: 'Freshness Verify Test',
         category: 'enrollment',
         updatedDate: '2026-12-16',
+        verifiedBy: 'Admin Tester',
         body: 'Edited content.',
       },
       'admin-tester',
@@ -245,8 +260,53 @@ describe('Resource freshness and verification', () => {
     expect(health.total).toBeGreaterThan(0);
     expect(health.outdated).toBeGreaterThan(0);
     expect(health.queue.every((item) => item.freshnessScore == null || item.freshnessScore >= 0)).toBe(true);
+    const scored = health.queue.filter((item) => item.freshnessScore != null && !item.staticExempt);
+    if (health.average != null) {
+      expect(health.scored).toBe(scored.length);
+      expect(health.average).toBeCloseTo(scored.reduce((sum, item) => sum + (item.freshnessScore ?? 0), 0) / scored.length);
+    }
+    expect(health.unverified).toBe(health.queue.filter((item) => item.classification === 'unverified').length);
     const filtered = filterHealthQueue(health.queue, { status: 'outdated', query: 'flag' });
     expect(filtered.rows.some((item) => item.id === 'flag-test')).toBe(true);
+    const byTitle = filterHealthQueue(health.queue, { sort: 'title', pageSize: 5 });
+    expect(byTitle.rows.map((item) => item.title)).toEqual(byTitle.rows.map((item) => item.title).sort((a, b) => a.localeCompare(b)));
     await deleteArticle('flag-test', 'admin-tester', TEST_ENV);
+  });
+
+  test('keeps verification independent across resource types and leaves migrated records unscored without a date', async () => {
+    await upsertArticle(
+      {
+        slug: 'cross-feature-guide',
+        title: 'Cross Feature Guide',
+        category: 'campus-life',
+        updatedDate: '2024-01-01',
+        body: 'Campus note.',
+        isNew: true,
+      },
+      'admin-tester',
+      TEST_ENV,
+    );
+    const before = await loadArticleBySlug('cross-feature-guide', TEST_ENV);
+    expect(before?.lastVerifiedAt).toBeNull();
+    expect(calculateFreshness({ lastVerifiedAt: before?.lastVerifiedAt, verifiedBy: before?.verifiedBy }).freshnessScore).toBeNull();
+
+    await upsertArticle(
+      {
+        slug: 'cross-feature-other',
+        title: 'Cross Feature Other',
+        category: 'campus-life',
+        updatedDate: '2024-01-01',
+        body: 'Another note.',
+        isNew: true,
+      },
+      'admin-tester',
+      TEST_ENV,
+    );
+    await verifyResource('guide', 'cross-feature-guide', 'admin-tester', TEST_ENV, { verifiedBy: 'Admin Tester' });
+    expect((await loadArticleBySlug('cross-feature-other', TEST_ENV))?.lastVerifiedAt).toBeNull();
+    expect((await loadArticleBySlug('cross-feature-guide', TEST_ENV))?.lastVerifiedAt).toBeTruthy();
+
+    await deleteArticle('cross-feature-guide', 'admin-tester', TEST_ENV);
+    await deleteArticle('cross-feature-other', 'admin-tester', TEST_ENV);
   });
 });

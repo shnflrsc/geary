@@ -477,6 +477,7 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
   }) => {
     const protectedGetPaths = [
       '/admin',
+      '/admin/health',
       '/admin/articles',
       '/admin/articles/new',
       '/admin/calendar',
@@ -502,6 +503,10 @@ test.describe('Security: Auth, RBAC, OAuth CSRF, and Headers', () => {
       {
         path: '/admin/users?/save',
         form: { githubLogin: 'attacker', role: 'admin' },
+      },
+      {
+        path: '/admin/health?/verify',
+        form: { resourceType: 'guide', resourceId: 'blocked' },
       },
     ];
 

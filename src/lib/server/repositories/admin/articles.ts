@@ -64,9 +64,7 @@ export async function upsertArticle(
     sourcesJson: parsed.data.sources ? JSON.stringify(parsed.data.sources) : null,
     freshnessMode: normalizeFreshnessMode(input.freshnessMode),
     ...(input.verifiedBy !== undefined ? { verifiedBy: input.verifiedBy } : {}),
-    ...(input.verifiedBy
-      ? { lastVerifiedAt: new Date().toISOString(), verificationStatus: 'verified' }
-      : {}),
+    ...(input.verifiedBy === null ? { lastVerifiedAt: null, verificationStatus: 'unverified' } : {}),
     body: parsed.body,
     html: parsed.html,
     headingsJson: JSON.stringify(parsed.headings),

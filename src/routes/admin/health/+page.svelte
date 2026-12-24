@@ -29,6 +29,13 @@
         {data.health.scored ? `Average freshness across ${number.format(data.health.scored)} verified, time-reviewed records` : 'No scored records yet'}
       </span>
     </div>
+    <ul class="mb-4 grid gap-2 text-sm sm:grid-cols-3 lg:grid-cols-5" aria-label="Freshness distribution">
+      <li>Fresh <strong>{data.health.distribution.fresh}</strong></li>
+      <li>Upcoming review <strong>{data.health.distribution.upcoming}</strong></li>
+      <li>Review required <strong>{data.health.distribution.reviewRequired}</strong></li>
+      <li>High-priority review <strong>{data.health.distribution.highPriority}</strong></li>
+      <li>Critical review <strong>{data.health.distribution.critical}</strong></li>
+    </ul>
     <ul class="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
       <li><a class={recordLink} href="/admin/health?status=approaching">Approaching review</a> <strong>{data.health.approaching}</strong></li>
       <li><a class={recordLink} href="/admin/health?status=overdue">Overdue review</a> <strong>{data.health.overdue}</strong></li>
@@ -60,19 +67,52 @@
       </select>
       <select class={control} name="status" aria-label="Filter by review state">
         <option value="all">All states</option>
+        <option value="fresh">Fresh</option>
+        <option value="upcoming">Upcoming review</option>
+        <option value="review-required">Review required</option>
+        <option value="high-priority">High-priority review</option>
         <option value="approaching">Approaching review</option>
         <option value="overdue">Overdue</option>
         <option value="critical">Critical review</option>
         <option value="unverified">Unverified</option>
+        <option value="static">Static</option>
         <option value="outdated">Confirmed outdated</option>
         <option value="expired">Expired</option>
+        <option value="superseded">Superseded</option>
+        <option value="disputed">Disputed</option>
         <option value="flagged">Flagged</option>
+      </select>
+      <select class={control} name="sort" aria-label="Sort maintenance queue">
+        <option value="priority" selected={data.filters.sort === 'priority'}>Priority</option>
+        <option value="freshness" selected={data.filters.sort === 'freshness'}>Lowest freshness</option>
+        <option value="overdue" selected={data.filters.sort === 'overdue'}>Most overdue</option>
+        <option value="title" selected={data.filters.sort === 'title'}>Title</option>
       </select>
       <button class={secondaryAction} type="submit">Filter</button>
     </form>
 
-    <div class="overflow-x-auto">
-      <table class="min-w-full text-left text-sm">
+    <ul class="space-y-3 md:hidden">
+      {#each data.queue.rows as row (row.type + row.id)}
+        <li class="rounded-lg border border-border-subtle p-3">
+          <a class={recordLink} href={row.href}>{row.title}</a>
+          <p class="text-xs text-ink-secondary">{typeLabels[row.type]}</p>
+          <div class="mt-2"><FreshnessIndicator freshness={{ score: row.freshnessScore == null ? null : Math.round(row.freshnessScore), status: row.reviewStatus, classification: row.classification as ReviewClassification }} /></div>
+          <p class="mt-2 text-xs text-ink-secondary">Last verified {row.lastVerifiedAt?.slice(0, 10) ?? 'not recorded'} · Next review {row.nextReviewAt?.slice(0, 10) ?? '—'}{#if row.daysOverdue} · {row.daysOverdue} days overdue{/if}</p>
+          <p class="text-xs text-ink-secondary">Flags {row.openFlags || 'none'} · Maintainer {row.maintainer ?? 'none recorded'}</p>
+          <form method="POST" action="?/verify" use:enhance class="mt-2 flex flex-wrap gap-3">
+            <input type="hidden" name="resourceType" value={row.type} />
+            <input type="hidden" name="resourceId" value={row.id} />
+            <button class="cursor-pointer text-sm font-medium text-brand-crimson hover:underline" type="submit">Verify</button>
+            <a class="text-sm text-ink-secondary hover:underline" href={row.reviewHref}>Review</a>
+            <a class="text-sm text-ink-secondary hover:underline" href={row.href}>Edit</a>
+          </form>
+        </li>
+      {:else}
+        <li class="text-sm text-ink-secondary">No resources match these filters.</li>
+      {/each}
+    </ul>
+    <div class="hidden overflow-x-auto md:block">
+      <table class="min-w-[56rem] text-left text-sm">
         <thead class="text-xs text-ink-secondary">
           <tr>
             <th class="py-2 pr-3 font-medium">Resource</th>
@@ -99,11 +139,12 @@
               </td>
               <td class="py-3 pr-3 text-ink-secondary">{row.openFlags || '—'}</td>
               <td class="py-3 pr-3 text-ink-secondary">{row.maintainer ?? '—'}</td>
-              <td class="py-3">
+              <td class="py-3 whitespace-nowrap">
                 <form method="POST" action="?/verify" use:enhance class="flex flex-wrap gap-2">
                   <input type="hidden" name="resourceType" value={row.type} />
                   <input type="hidden" name="resourceId" value={row.id} />
                   <button class="cursor-pointer text-sm font-medium text-brand-crimson hover:underline" type="submit">Verify</button>
+                  <a class="text-sm text-ink-secondary hover:underline" href={row.reviewHref}>Review</a>
                   <a class="text-sm text-ink-secondary hover:underline" href={row.href}>Edit</a>
                 </form>
               </td>
@@ -118,10 +159,10 @@
       <p>{data.queue.total} matching resources</p>
       <div class="flex gap-2">
         {#if data.queue.page > 0}
-          <a class={recordLink} href={'/admin/health?' + new URLSearchParams({ q: data.filters.q, type: data.filters.type, status: data.filters.status, page: String(data.queue.page - 1) })}>Previous</a>
+          <a class={recordLink} href={'/admin/health?' + new URLSearchParams({ q: data.filters.q, type: data.filters.type, status: data.filters.status, sort: data.filters.sort, page: String(data.queue.page - 1) })}>Previous</a>
         {/if}
         {#if (data.queue.page + 1) * data.queue.pageSize < data.queue.total}
-          <a class={recordLink} href={'/admin/health?' + new URLSearchParams({ q: data.filters.q, type: data.filters.type, status: data.filters.status, page: String(data.queue.page + 1) })}>Next</a>
+          <a class={recordLink} href={'/admin/health?' + new URLSearchParams({ q: data.filters.q, type: data.filters.type, status: data.filters.status, sort: data.filters.sort, page: String(data.queue.page + 1) })}>Next</a>
         {/if}
       </div>
     </div>

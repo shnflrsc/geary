@@ -42,7 +42,7 @@
   const managementPaths = [
     '/admin', '/admin/health', '/admin/articles', '/admin/documents', '/admin/directories', '/admin/contributions', '/admin/users',
   ];
-  const isManagementPage = $derived(managementPaths.includes(pathname));
+  const isManagementPage = $derived(managementPaths.includes(pathname) || pathname.startsWith('/admin/review/'));
   const isLockedViewport = $derived(isSplitWorkspace);
   const isContributionsWorkspace = $derived(/^\/admin\/contributions(?:\/|$)/.test(pathname));
   let mobileNavigationOpen = $state(false);

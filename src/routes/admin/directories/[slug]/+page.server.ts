@@ -3,7 +3,7 @@ import { loadDocumentBySlugFromDb } from '#lib/server/repositories/documents';
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import type { DirectorySlug, DirectorySource } from '#lib/directory-schema';
-import { loadResourceReview, verifyResource } from '#lib/server/repositories/admin/verification';
+import { clearResourceVerification, loadResourceReview, verifyResource } from '#lib/server/repositories/admin/verification';
 import { handleConfigureReviewAction, handleFlagReviewAction, handleResolveFlagAction } from '#lib/server/review-actions';
 import {
   deleteDirectoryRecord,
@@ -91,6 +91,8 @@ export const actions: Actions = {
       );
       if (verificationAction === 'verify') {
         await verifyResource('directory', params.slug, locals.adminUser!.githubLogin, platform?.env, { verifiedBy: verifiedBy ?? null });
+      } else if (verificationAction === 'remove' || verificationAction === 'clear') {
+        await clearResourceVerification('directory', params.slug, locals.adminUser!.githubLogin, platform?.env);
       }
       return { savedCollection: true };
     } catch (err) {

@@ -17,7 +17,7 @@ export function publicResourceMeta(
     || (options.type === 'guide' && isConsequentialGuide(options.category ?? ''));
   return {
     lastVerifiedAt: freshness.lastVerifiedAt,
-    verifiedBy: record.verifiedBy?.trim() || null,
+    verifiedBy: freshness.lastVerifiedAt ? record.verifiedBy?.trim() || null : null,
     notice: publicReliabilityNotice({
       reviewStatus: freshness.reviewStatus,
       verificationStatus: freshness.verificationStatus,

@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
     query: url.searchParams.get('q') ?? '',
     type: url.searchParams.get('type') ?? 'all',
     status: url.searchParams.get('status') ?? 'all',
+    sort: url.searchParams.get('sort') ?? 'priority',
     page: Number.isFinite(page) ? page : 0,
   });
   return {
@@ -41,6 +42,7 @@ export const load: PageServerLoad = async ({ platform, url }) => {
       q: url.searchParams.get('q') ?? '',
       type: url.searchParams.get('type') ?? 'all',
       status: url.searchParams.get('status') ?? 'all',
+      sort: url.searchParams.get('sort') ?? 'priority',
     },
   };
 };

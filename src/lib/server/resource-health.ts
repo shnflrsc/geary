@@ -25,6 +25,7 @@ export interface HealthResource {
   id: string;
   title: string;
   href: string;
+  reviewHref: string;
   category: string;
   maintainer: string | null;
   lastVerifiedAt: string | null;
@@ -55,7 +56,15 @@ function editorHref(type: FreshnessResourceType, id: string) {
   if (type === 'document') return '/admin/documents/' + encodeURIComponent(id);
   if (type === 'directory') return '/admin/directories/' + encodeURIComponent(id);
   if (type === 'calendar_event') return '/admin/calendar?' + new URLSearchParams({ event: id });
+  const split = id.indexOf('::');
+  if (split > 0) {
+    return '/admin/map?' + new URLSearchParams({ building: id.slice(0, split), location: id.slice(split + 2) });
+  }
   return '/admin/map';
+}
+
+export function reviewHref(type: FreshnessResourceType, id: string) {
+  return '/admin/review/' + type + '/' + encodeURIComponent(id);
 }
 
 function impactScore(type: FreshnessResourceType, category: string) {
@@ -135,6 +144,7 @@ export async function loadResourceHealth(env?: DbEnv, now = new Date()) {
       id,
       title,
       href: editorHref(type, id),
+      reviewHref: reviewHref(type, id),
       category,
       maintainer: row.verifiedBy,
       lastVerifiedAt: freshness.lastVerifiedAt,
@@ -221,7 +231,7 @@ export async function loadResourceHealth(env?: DbEnv, now = new Date()) {
 
 export function filterHealthQueue(
   queue: HealthResource[],
-  input: { query?: string; type?: string; status?: string; page?: number; pageSize?: number },
+  input: { query?: string; type?: string; status?: string; sort?: string; page?: number; pageSize?: number },
 ) {
   const query = input.query?.trim().toLowerCase() ?? '';
   const filtered = queue.filter((row) => {
@@ -236,13 +246,19 @@ export function filterHealthQueue(
     if (!query) return true;
     return row.title.toLowerCase().includes(query) || row.id.toLowerCase().includes(query) || row.category.toLowerCase().includes(query);
   });
+  const sorted = [...filtered].sort((a, b) => {
+    if (input.sort === 'freshness') return (a.freshnessScore ?? 101) - (b.freshnessScore ?? 101) || b.priority - a.priority;
+    if (input.sort === 'overdue') return (b.daysOverdue ?? -1) - (a.daysOverdue ?? -1) || b.priority - a.priority;
+    if (input.sort === 'title') return a.title.localeCompare(b.title);
+    return b.priority - a.priority || a.title.localeCompare(b.title);
+  });
   const pageSize = Math.min(50, Math.max(1, input.pageSize ?? 20));
   const page = Math.max(0, input.page ?? 0);
   return {
-    total: filtered.length,
+    total: sorted.length,
     page,
     pageSize,
-    rows: filtered.slice(page * pageSize, page * pageSize + pageSize),
+    rows: sorted.slice(page * pageSize, page * pageSize + pageSize),
   };
 }
 

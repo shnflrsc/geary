@@ -11,7 +11,7 @@
   import TableOfContents, { type HeadingItem } from './TableOfContents.svelte';
   import type { CategoryMeta } from '../../data/categories';
   import type { ArticleSource } from '#lib/articles';
-  import ReliabilityNotice from './ReliabilityNotice.svelte';
+  import type { PublicVerificationChip } from '#lib/freshness';
   import DirectoryRelatedRecords from './DirectoryRelatedRecords.svelte';
   import type { ResourceAction } from '#lib/resource-links';
 
@@ -21,7 +21,7 @@
     turnstileSiteKey: string;
     formattedDate: string;
     lastVerifiedAt?: string | null;
-    notice?: { message: string } | null;
+    chip: PublicVerificationChip;
     verifiedBy?: string | null;
     articleUrl: string;
     categoryMeta: CategoryMeta;
@@ -38,7 +38,7 @@
     turnstileSiteKey,
     formattedDate,
     lastVerifiedAt = null,
-    notice = null,
+    chip,
     verifiedBy,
     articleUrl,
     categoryMeta,
@@ -192,13 +192,11 @@
         <p class="text-xs font-medium text-ink-secondary">
           Last Updated: {formattedDate}
         </p>
-        <MetadataChips {lastVerifiedAt} {verifiedBy} {formattedDate} class="w-full sm:w-auto" />
+        <MetadataChips {lastVerifiedAt} {verifiedBy} {chip} {formattedDate} class="w-full sm:w-auto" />
       </div>
 
       <ShareControls {title} {articleUrl} kind="student guide" />
     </div>
-
-    <ReliabilityNotice {notice} />
   </div>
 
   <div

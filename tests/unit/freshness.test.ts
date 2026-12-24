@@ -8,7 +8,7 @@ import {
   classifyFreshnessScore,
   defaultVolatilityForGuide,
   hasTimeSensitiveClaims,
-  publicReliabilityNotice,
+  publicVerificationChip,
 } from '../../src/lib/freshness';
 import { publicResourceMeta } from '../../src/lib/public-reliability';
 import { filterHealthQueue, loadResourceHealth, maintenancePriority } from '../../src/lib/server/resource-health';
@@ -117,29 +117,28 @@ describe('Resource freshness and verification', () => {
       { now },
     );
     expect(expired.reviewStatus).toBe('expired');
-    expect(publicReliabilityNotice({
+    expect(publicVerificationChip({
       reviewStatus: 'fresh',
       verificationStatus: 'verified',
-      consequential: true,
       hasRecordedVerification: true,
-    })).toBeNull();
-    expect(publicReliabilityNotice({
+      verifiedBy: 'A. Santos',
+    })).toEqual({ kind: 'verified', label: 'Verified by A. Santos' });
+    expect(publicVerificationChip({
       reviewStatus: 'unverified',
       verificationStatus: 'unverified',
-      consequential: true,
       hasRecordedVerification: false,
-    })?.kind).toBe('unverified');
+    })).toEqual({ kind: 'pending', label: 'Verification pending' });
+    expect(publicVerificationChip({
+      reviewStatus: 'outdated',
+      verificationStatus: 'outdated',
+      hasRecordedVerification: true,
+      verifiedBy: 'A. Santos',
+    })).toEqual({ kind: 'outdated', label: 'Confirmed outdated' });
     expect(defaultVolatilityForGuide({ category: 'enrollment' })).toBe('moderate');
-    expect(publicReliabilityNotice({
-      reviewStatus: 'unverified',
-      verificationStatus: 'unverified',
-      consequential: false,
-      hasRecordedVerification: false,
-    })).toBeNull();
     expect(publicResourceMeta({ verifiedBy: 'Legacy name' }, { type: 'guide', category: 'campus-life' })).toEqual({
       lastVerifiedAt: null,
       verifiedBy: null,
-      notice: null,
+      chip: { kind: 'pending', label: 'Verification pending' },
     });
     expect(classifyFreshnessScore(76)).toBe('fresh');
     expect(classifyFreshnessScore(75.1)).toBe('fresh');

@@ -2,7 +2,7 @@
   import Breadcrumbs from '#lib/components/Breadcrumbs.svelte';
   import MetadataChips from '#lib/components/MetadataChips.svelte';
   import ShareControls from '#lib/components/ShareControls.svelte';
-  import ReliabilityNotice from '#lib/components/ReliabilityNotice.svelte';
+  import type { PublicVerificationChip } from '#lib/freshness';
 
   interface Props {
     title: string;
@@ -11,11 +11,11 @@
     pageUrl: string;
     onSuggest?: (event: MouseEvent) => void;
     lastVerifiedAt?: string | null;
-    notice?: { message: string } | null;
+    chip: PublicVerificationChip;
     verifiedBy?: string;
   }
 
-  const { title, description, formattedDate, lastVerifiedAt = null, notice = null, verifiedBy, pageUrl, onSuggest }: Props = $props();
+  const { title, description, formattedDate, lastVerifiedAt = null, chip, verifiedBy, pageUrl, onSuggest }: Props = $props();
 </script>
 
 <header class="border-b border-border-subtle pb-6">
@@ -40,10 +40,8 @@
     <p class="text-xs font-medium text-ink-secondary">
       Last Updated: {formattedDate}
     </p>
-    <MetadataChips {lastVerifiedAt} {verifiedBy} {formattedDate} />
+    <MetadataChips {lastVerifiedAt} {verifiedBy} {chip} {formattedDate} />
     </div>
     <ShareControls title={title} articleUrl={pageUrl} kind="directory" />
   </div>
-
-  <ReliabilityNotice {notice} />
 </header>

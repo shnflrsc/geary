@@ -249,43 +249,36 @@ export function parseFreshnessFilter(value: string | null): ReviewClassification
   return 'all';
 }
 
-export function publicReliabilityNotice(input: {
+export type PublicVerificationKind = 'verified' | 'pending' | 'outdated' | 'expired' | 'superseded' | 'disputed';
+
+export interface PublicVerificationChip {
+  kind: PublicVerificationKind;
+  label: string;
+}
+
+export function publicVerificationChip(input: {
   reviewStatus: ReviewStatus;
   verificationStatus: VerificationStatus;
-  consequential: boolean;
   hasRecordedVerification: boolean;
-}): { kind: 'outdated' | 'expired' | 'superseded' | 'disputed' | 'unverified'; message: string } | null {
+  verifiedBy?: string | null;
+}): PublicVerificationChip {
   if (input.reviewStatus === 'outdated' || input.verificationStatus === 'outdated') {
-    return {
-      kind: 'outdated',
-      message: 'A maintainer marked this information as outdated. Confirm the current details with the concerned BulSU office before acting on it.',
-    };
+    return { kind: 'outdated', label: 'Confirmed outdated' };
   }
   if (input.reviewStatus === 'expired' || input.verificationStatus === 'expired') {
-    return {
-      kind: 'expired',
-      message: 'This information has passed its validity date and may no longer apply. Confirm the current details with the concerned BulSU office.',
-    };
+    return { kind: 'expired', label: 'Expired' };
   }
   if (input.reviewStatus === 'superseded' || input.verificationStatus === 'superseded') {
-    return {
-      kind: 'superseded',
-      message: 'A maintainer marked this information as superseded. Use the newer official source before relying on this page.',
-    };
+    return { kind: 'superseded', label: 'Superseded' };
   }
   if (input.reviewStatus === 'disputed' || input.verificationStatus === 'disputed') {
-    return {
-      kind: 'disputed',
-      message: 'This information is under review because its accuracy has been questioned. Confirm the details with the concerned BulSU office.',
-    };
+    return { kind: 'disputed', label: 'Disputed' };
   }
-  if (input.consequential && !input.hasRecordedVerification) {
-    return {
-      kind: 'unverified',
-      message: 'Geary has not recorded a verification for this page. Confirm requirements, fees, and deadlines with the concerned BulSU office before acting on them.',
-    };
+  if (input.hasRecordedVerification) {
+    const name = input.verifiedBy?.trim();
+    return { kind: 'verified', label: name ? `Verified by ${name}` : 'Verified' };
   }
-  return null;
+  return { kind: 'pending', label: 'Verification pending' };
 }
 
 export function isConsequentialGuide(category: string): boolean {

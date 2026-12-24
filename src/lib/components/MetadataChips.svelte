@@ -1,41 +1,41 @@
 <script lang="ts">
   import { Dialog } from 'bits-ui';
+  import VerificationChip from '#lib/components/VerificationChip.svelte';
+  import type { PublicVerificationChip } from '#lib/freshness';
 
   interface Props {
     lastVerifiedAt?: string | null;
     verifiedBy?: string | null;
+    chip: PublicVerificationChip;
     formattedDate?: string;
     class?: string;
   }
 
-  const { lastVerifiedAt = null, verifiedBy = null, formattedDate, class: className = '' }: Props = $props();
+  const { lastVerifiedAt = null, verifiedBy = null, chip, formattedDate, class: className = '' }: Props = $props();
 
   let open = $state(false);
   const verifiedDate = $derived(lastVerifiedAt ? lastVerifiedAt.slice(0, 10) : null);
 </script>
 
-{#if verifiedDate}
-  <div class={`flex min-w-0 flex-wrap items-center gap-2 ${className}`}>
-    {#if verifiedDate}
-      <span class="inline-flex min-w-0 items-center rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
-        Last verified {verifiedDate}
-      </span>
-    {/if}
+<div class={`flex min-w-0 flex-wrap items-center gap-2 ${className}`}>
+  {#if verifiedDate}
+    <span class="inline-flex min-w-0 items-center rounded-full bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-ink-secondary">
+      Last verified {verifiedDate}
+    </span>
+  {/if}
 
-    {#if verifiedBy}
-      <button
-        type="button"
-        onclick={() => (open = true)}
-        class="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 rounded-full bg-brand-crimson-wash px-2 py-0.5 text-[11px] font-medium text-brand-crimson transition-opacity [overflow-wrap:anywhere] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-crimson"
-      >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3 shrink-0">
-          <path d="m5 12 4 4L19 6" />
-        </svg>
-        Verified by {verifiedBy}
-      </button>
-    {/if}
-  </div>
-{/if}
+  {#if chip.kind === 'verified'}
+    <button
+      type="button"
+      onclick={() => (open = true)}
+      class="inline-flex min-w-0 max-w-full cursor-pointer rounded-full transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-crimson"
+    >
+      <VerificationChip {chip} />
+    </button>
+  {:else}
+    <VerificationChip {chip} />
+  {/if}
+</div>
 
 <Dialog.Root {open} onOpenChange={(next) => (open = next)}>
   <Dialog.Portal>

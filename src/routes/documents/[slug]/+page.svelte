@@ -43,8 +43,8 @@
       formattedDate={data.formattedDate}
       pageUrl={data.documentUrl}
       lastVerifiedAt={data.reliability.lastVerifiedAt}
-      notice={data.reliability.notice}
-      verifiedBy={data.reliability.lastVerifiedAt ? doc.verifiedBy : undefined}
+      chip={data.reliability.chip}
+      verifiedBy={data.reliability.verifiedBy ?? undefined}
     />
 
     {#if doc.summary}

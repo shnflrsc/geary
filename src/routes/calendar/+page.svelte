@@ -2,6 +2,7 @@
   import type { PageProps } from './$types';
   import AcademicCalendar from '#lib/components/AcademicCalendar.svelte';
   import SeoHead from '#lib/components/SeoHead.svelte';
+  import type { PublicVerificationChip } from '#lib/freshness';
 
   const { data }: PageProps = $props();
 
@@ -22,7 +23,7 @@
   events={data.calendar.events}
   relationships={data.relationships}
   turnstileSiteKey={data.turnstileSiteKey}
-  reliabilityNotice={data.calendar.events.length && data.calendar.events.every((event) => !event.lastVerifiedAt)
-    ? 'Geary has not recorded a verification for these calendar dates. Confirm deadlines with the university before acting on them.'
+  reliabilityChip={data.calendar.events.length && data.calendar.events.every((event) => !event.lastVerifiedAt)
+    ? ({ kind: 'pending', label: 'Verification pending' } satisfies PublicVerificationChip)
     : null}
 />

@@ -29,7 +29,7 @@
   title={data.title}
   formattedDate={data.formattedDate}
   lastVerifiedAt={data.reliability.lastVerifiedAt}
-  notice={data.reliability.notice}
+  chip={data.reliability.chip}
   verifiedBy={data.verifiedBy}
   articleUrl={data.articleUrl}
   categoryMeta={data.categoryMeta}

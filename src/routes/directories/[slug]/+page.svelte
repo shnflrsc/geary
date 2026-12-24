@@ -107,8 +107,8 @@
       formattedDate={data.formattedDate}
       pageUrl={data.directoryUrl}
       lastVerifiedAt={data.reliability.lastVerifiedAt}
-      notice={data.reliability.notice}
-      verifiedBy={data.reliability.lastVerifiedAt ? dir.verifiedBy : undefined}
+      chip={data.reliability.chip}
+      verifiedBy={data.reliability.verifiedBy ?? undefined}
     />
 
     {#if data.notesHtml}

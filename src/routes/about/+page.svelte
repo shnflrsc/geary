@@ -28,7 +28,7 @@
       <h2>How we maintain information</h2>
       <p>Geary's student guides draw from university documents, official announcements, and other sources listed at the end of each guide. Each student guide shows when it was last updated.</p>
       <h3>Verification</h3>
-      <p>When a maintainer has recorded a review, the page can show the last verified date and a “Verified by” chip. Pages without those details have not been marked as verified in Geary. Verification does not mean the university has officially endorsed the page, and information may change after it was reviewed. The absence of a warning is not a guarantee that every detail is current.</p>
+      <p>When a maintainer has recorded a review, the page shows the last verified date and a green “Verified by” chip. Pages without a recorded review show a yellow “Verification pending” chip. Outdated, expired, superseded, and disputed records use their own status chip. Verification does not mean the university has officially endorsed the page, and information may change after it was reviewed.</p>
       <p>University procedures, deadlines, and requirements can change. Check the relevant BulSU office or its official announcements for the latest information, especially before submitting an application or request.</p>
       <h2>About Ask Geary</h2>
       <p>Ask Geary uses information from Geary's student guides to answer questions. Its responses link to the student guides they draw from. Read those student guides and their sources when you need the full context.</p>

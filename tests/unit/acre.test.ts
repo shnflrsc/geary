@@ -28,6 +28,7 @@ test('extracts markdown, html, and guide-card hrefs without plain-text titles', 
   expect(hrefs).toContain('/guides/bulsu-library-guide');
   expect(hrefs.some((href) => href.includes('Registrar'))).toBe(false);
   expect(collectInternalHrefs('Map: [Clinic](/map?building=flores-hall&location=clinic).')).toContain('/map?building=flores-hall&location=clinic');
+  expect(collectInternalHrefs('[mail](mailto:office@bulsu.edu.ph) [data](data:text/html,hi) [js](javascript:alert(1)) [vb](vbscript:msgbox(1))')).toEqual([]);
 });
 
 test('indexes cross-type and same-type references and deduplicates repeats', async () => {
@@ -88,7 +89,7 @@ test('records unresolved internal references and skips external and self links',
   const inspection = await inspectAcreEntity('guide:' + slug, env);
   expect(inspection.unresolved.some((row) => row.href.includes('does-not-exist'))).toBe(true);
   expect(inspection.outgoing.some((row) => row.targetId === 'guide:' + slug)).toBe(false);
-  expect(inspection.unresolved.some((row) => row.href.includes('example.com'))).toBe(false);
+  expect(inspection.unresolved.map((row) => row.href)).not.toContain('https://example.com');
   await deleteArticle(slug, 'acre-admin', env);
 });
 

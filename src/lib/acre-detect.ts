@@ -5,9 +5,11 @@ const HTML_HREF = /\bhref\s*=\s*["']([^"']+)["']/gi;
 const BARE_INTERNAL =
   /(?:https?:\/\/(?:www\.)?geary\.bulsu\.tools)?(\/(?:guides|articles|documents|directories)\/[a-z0-9-]+(?:[/?#][^\s"'<>]*)?|\/map\?[^\s"'<>]+|\/calendar\?[^\s"'<>]+)/gi;
 
+const SKIPPED_SCHEME = /^(?:mailto|tel|javascript|data|vbscript):/i;
+
 function addHref(hrefs: Set<string>, raw: string | undefined) {
   const href = raw?.trim().replace(/[)\].,;:*]+$/g, '');
-  if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+  if (!href || href.startsWith('#') || SKIPPED_SCHEME.test(href)) return;
   hrefs.add(href);
 }
 

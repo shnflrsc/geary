@@ -73,7 +73,7 @@
     {#if doc.sources && doc.sources.length > 0}
       <DocumentSources sources={doc.sources} />
     {/if}
-    <DirectoryRelatedRecords actions={data.related} />
+    <DirectoryRelatedRecords actions={data.related} variant="document" />
     <ContributionPrompt kind="document" onSuggest={suggestEdit} />
   </div>
 </div>

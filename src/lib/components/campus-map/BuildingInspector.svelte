@@ -503,7 +503,7 @@
             No listed locations for this building yet.
           </p>
         {/if}
-        <DirectoryRelatedRecords actions={relationships['building:' + selectedBuilding.id]} />
+        <DirectoryRelatedRecords actions={relationships['building:' + selectedBuilding.id]} variant="map" />
       </div>
     {/if}
   </div>
@@ -558,7 +558,7 @@
         {/each}
       </section>
     {/if}
-    <DirectoryRelatedRecords actions={locationRelated} />
+    <DirectoryRelatedRecords actions={locationRelated} variant="map" />
     {#if issuedDocuments.length}
       <section class="mt-4 space-y-2" aria-label="Documents issued here">
         <h3 class="text-sm font-semibold">Documents issued here</h3>
